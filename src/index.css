@@ -1,0 +1,171 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Kalam:wght@400;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Cairo", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Cairo", "Space Grotesk", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+  --font-marker: "Kalam", cursive;
+  
+  --color-bento-bg: var(--theme-bg, #020617);
+  --color-bento-card: var(--theme-card-bg, rgba(15, 23, 42, 0.45));
+  --color-bento-border: var(--theme-border, rgba(30, 41, 59, 0.8));
+  --color-bento-accent: var(--theme-accent, #10b981);
+  --color-bento-accent-hover: var(--theme-accent-hover, #34d399);
+
+  --color-slate-950: var(--theme-bg, #020617);
+  --color-slate-900: var(--theme-slate-900, #0f172a);
+  --color-slate-800: var(--theme-slate-800, #1e293b);
+  --color-slate-850: var(--theme-slate-850, #162032);
+}
+
+/* Custom scrollbar for dark bento theme */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--theme-bg, #020617);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--theme-border, rgba(30, 41, 59, 0.8));
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--theme-accent, #10b981);
+}
+
+/* Custom focus ring styling */
+.focus-ring {
+  @apply focus:outline-none focus:ring-2 focus:ring-[var(--theme-accent,#10b981)] focus:ring-offset-2 focus:ring-offset-slate-950;
+}
+
+/* Bento card hover glow effect */
+.bento-glow {
+  position: relative;
+}
+.bento-glow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 20px 0px var(--theme-accent-glow, rgba(16, 185, 129, 0.05));
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.bento-glow:hover::after {
+  opacity: 1;
+}
+
+@keyframes border-glow-pulse {
+  0%, 100% {
+    border-bottom-color: var(--theme-border, rgba(30, 41, 59, 0.4));
+    box-shadow: 0 4px 15px -3px transparent;
+  }
+  50% {
+    border-bottom-color: var(--theme-accent, #10b981);
+    box-shadow: 0 4px 20px -2px var(--theme-accent-glow, rgba(16, 185, 129, 0.15));
+  }
+}
+
+.animate-border-glow {
+  animation: border-glow-pulse 3s infinite ease-in-out;
+}
+
+/* Custom dual thumb range slider */
+.dual-range-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  pointer-events: none;
+}
+.dual-range-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  pointer-events: auto;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: var(--theme-accent, #10b981);
+  cursor: pointer;
+  box-shadow: 0 0 5px rgba(0,0,0,0.5);
+  border: 2px solid white;
+}
+.dual-range-slider::-moz-range-thumb {
+  pointer-events: auto;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: var(--theme-accent, #10b981);
+  cursor: pointer;
+  border: 2px solid white;
+}
+
+/* Light mode overrides */
+.light-mode .text-slate-300,
+.light-mode .text-slate-400 {
+  color: #334155;
+}
+
+.light-mode .text-slate-200,
+.light-mode .text-white {
+  color: #0f172a;
+}
+
+.light-mode .text-slate-500 {
+  color: #475569;
+}
+
+.light-mode .bg-slate-900\/50,
+.light-mode .bg-slate-950\/80 {
+  background-color: var(--theme-card-bg);
+}
+
+.light-mode .bg-slate-900\/35 {
+  background-color: var(--theme-card-bg);
+}
+
+.light-mode .bg-slate-900,
+.light-mode .bg-slate-950,
+.light-mode .bg-slate-800 {
+  background-color: var(--theme-slate-900);
+}
+
+.light-mode .border-slate-800,
+.light-mode .border-slate-900,
+.light-mode .border-slate-700 {
+  border-color: var(--theme-border);
+}
+
+.light-mode .from-slate-950,
+.light-mode .via-slate-950\/40,
+.light-mode .to-slate-950\/80 {
+  /* Override gradients in light mode to be transparent or light */
+  --tw-gradient-from: var(--theme-bg) var(--tw-gradient-from-position);
+  --tw-gradient-via: var(--theme-card-bg) var(--tw-gradient-via-position);
+  --tw-gradient-to: var(--theme-bg) var(--tw-gradient-to-position);
+}/* Circular Chart */
+.circular-chart {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  max-height: 250px;
+}
+.circle-bg {
+  fill: none;
+}
+.circle {
+  fill: none;
+  animation: progress 1s ease-out forwards;
+}
+@keyframes progress {
+  0% {
+    stroke-dasharray: 0 100;
+  }
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}

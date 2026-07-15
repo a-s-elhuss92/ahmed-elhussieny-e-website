@@ -1,0 +1,218 @@
+{
+  "entities": {
+    "LeaderboardEntry": {
+      "title": "Leaderboard Entry",
+      "description": "Stores user scores for the diagnostic simulator.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string"
+        },
+        "displayName": {
+          "type": "string"
+        },
+        "score": {
+          "type": "number"
+        },
+        "accuracy": {
+          "type": "number"
+        },
+        "timeInSeconds": {
+          "type": "number"
+        },
+        "scenarioId": {
+          "type": "string"
+        },
+        "timestamp": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "score",
+        "accuracy",
+        "timeInSeconds",
+        "scenarioId",
+        "timestamp"
+      ]
+    },
+    "UserProgress": {
+      "title": "User Progress",
+      "description": "Stores users' saved progress for the diagnostic simulator.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string"
+        },
+        "savedState": {
+          "type": "string"
+        },
+        "timestamp": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "uid",
+        "savedState",
+        "timestamp"
+      ]
+    },
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "User profiles with their purchased courses.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "displayName": {
+          "type": "string"
+        },
+        "bio": {
+          "type": "string"
+        },
+        "isAdmin": {
+          "type": "boolean"
+        },
+        "purchasedCourses": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Course": {
+      "title": "Course",
+      "description": "Available courses.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "price": {
+          "type": "number"
+        },
+        "imageUrl": {
+          "type": "string"
+        },
+        "videoUrl": {
+          "type": "string"
+        },
+        "authorId": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "number"
+        },
+        "trailerUrl": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "description",
+        "price",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Course purchase orders.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string"
+        },
+        "courseId": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "paid",
+            "pending_wire",
+            "failed"
+          ]
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": [
+            "card",
+            "wire"
+          ]
+        },
+        "createdAt": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "uid",
+        "courseId",
+        "amount",
+        "status",
+        "paymentMethod",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/leaderboard/{entryId}": {
+      "schema": {
+        "$ref": "#/entities/LeaderboardEntry"
+      },
+      "description": "Leaderboard entries"
+    },
+    "/userProgress/{progressId}": {
+      "schema": {
+        "$ref": "#/entities/UserProgress"
+      },
+      "description": "Saved progress"
+    },
+    "/userProfiles/{uid}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "User Profiles"
+    },
+    "/courses/{courseId}": {
+      "schema": {
+        "$ref": "#/entities/Course"
+      },
+      "description": "Available Courses"
+    },
+    "/orders/{orderId}": {
+      "schema": {
+        "$ref": "#/entities/Order"
+      },
+      "description": "Purchase Orders"
+    }
+  }
+}

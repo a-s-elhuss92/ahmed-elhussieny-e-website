@@ -1,0 +1,113 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+    
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isAdmin() {
+      return isSignedIn() && (request.auth.token.email == 'ahmed.samir.elhussieny@gmail.com' || 
+        (exists(/databases/$(database)/documents/userProfiles/$(request.auth.uid)) && 
+         get(/databases/$(database)/documents/userProfiles/$(request.auth.uid)).data.isAdmin == true));
+    }
+    
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    
+    // Leaderboard & Progress
+    function isValidLeaderboardEntry(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'score', 'accuracy', 'timeInSeconds', 'scenarioId', 'timestamp']) &&
+             data.keys().size() == 7 &&
+             data.uid == request.auth.uid &&
+             data.displayName is string && data.displayName.size() <= 128 &&
+             data.score is number && data.accuracy is number && data.timeInSeconds is number &&
+             data.scenarioId is string && data.scenarioId.size() <= 128 &&
+             data.timestamp is number;
+    }
+    
+    function isValidUserProgress(data) {
+      return data.keys().hasAll(['uid', 'savedState', 'timestamp']) &&
+             data.keys().size() == 3 &&
+             data.uid == request.auth.uid &&
+             data.savedState is string && data.savedState.size() <= 1048576 &&
+             data.timestamp is number;
+    }
+
+    match /leaderboard/{entryId} {
+      allow read: if true;
+      allow create: if isSignedIn() && isValidId(entryId) && isValidLeaderboardEntry(incoming());
+    }
+    
+    match /userProgress/{progressId} {
+      allow read: if isSignedIn() && existing().uid == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.uid == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(progressId) && isValidUserProgress(incoming());
+      allow update: if isSignedIn() && isValidId(progressId) && isValidUserProgress(incoming()) && incoming().uid == existing().uid;
+      allow delete: if isSignedIn() && isValidId(progressId) && existing().uid == request.auth.uid;
+    }
+    
+    // New Collections
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt', 'updatedAt']) &&
+             data.uid == request.auth.uid &&
+             data.email is string && data.email.size() <= 128 &&
+             data.createdAt is number && data.updatedAt is number &&
+             (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 128)) &&
+             (!('bio' in data) || (data.bio is string && data.bio.size() <= 1024)) &&
+             (!('isAdmin' in data) || data.isAdmin is bool) &&
+             (!('purchasedCourses' in data) || (data.purchasedCourses is list && data.purchasedCourses.size() <= 100));
+    }
+    
+    match /userProfiles/{uid} {
+      allow read: if isSignedIn() && (uid == request.auth.uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn() && uid == request.auth.uid && isValidUserProfile(incoming());
+      allow update: if isSignedIn() && uid == request.auth.uid && isValidUserProfile(incoming()) && incoming().uid == existing().uid;
+    }
+    
+    function isValidCourse(data) {
+      return data.keys().hasAll(['title', 'description', 'price', 'authorId', 'createdAt', 'updatedAt']) &&
+             data.title is string && data.title.size() <= 128 &&
+             data.description is string && data.description.size() <= 4096 &&
+             data.price is number &&
+             data.authorId is string && data.authorId.size() <= 128 &&
+             data.createdAt is number && data.updatedAt is number &&
+             (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 512)) &&
+             (!('videoUrl' in data) || (data.videoUrl is string && data.videoUrl.size() <= 512)) &&
+             (!('trailerUrl' in data) || (data.trailerUrl is string && data.trailerUrl.size() <= 512));
+    }
+    
+    match /courses/{courseId} {
+      allow read: if true; 
+      allow create: if isSignedIn() && isValidId(courseId) && isValidCourse(incoming()) && incoming().authorId == request.auth.uid;
+      allow update: if (isAdmin() || (isSignedIn() && existing().authorId == request.auth.uid && incoming().authorId == request.auth.uid)) && isValidId(courseId) && isValidCourse(incoming());
+      allow delete: if isAdmin() || (isSignedIn() && existing().authorId == request.auth.uid);
+    }
+    
+    function isValidOrder(data) {
+      return data.keys().hasAll(['uid', 'courseId', 'amount', 'status', 'paymentMethod', 'createdAt']) &&
+             data.uid == request.auth.uid &&
+             data.courseId is string && data.courseId.size() <= 128 &&
+             data.amount is number &&
+             data.status in ['paid', 'pending_wire', 'failed'] &&
+             data.paymentMethod in ['card', 'wire'] &&
+             data.createdAt is number;
+    }
+    
+    match /orders/{orderId} {
+      allow read: if isSignedIn() && (existing().uid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && isValidId(orderId) && isValidOrder(incoming());
+      allow update: if isAdmin() && isValidId(orderId) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+    }
+  }
+}

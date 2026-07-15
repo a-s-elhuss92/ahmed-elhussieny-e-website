@@ -1,0 +1,83 @@
+import React, { useState, useRef, useEffect } from 'react';
+import { Camera, Trash2 } from 'lucide-react';
+
+type EditableImageProps = React.DetailedHTMLProps<React.ImgHTMLAttributes<HTMLImageElement>, HTMLImageElement> & {
+  uniqueId: string;
+  wrapperClassName?: string;
+  imageClassName?: string;
+};
+
+export default function EditableImage({ uniqueId, src, className, wrapperClassName, imageClassName, alt, ...props }: EditableImageProps) {
+  const [imageSrc, setImageSrc] = useState(src);
+  const [hasCustomImage, setHasCustomImage] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const savedImage = localStorage.getItem(`editable-image-${uniqueId}`);
+    if (savedImage) {
+      setImageSrc(savedImage);
+      setHasCustomImage(true);
+    } else {
+      setImageSrc(src);
+      setHasCustomImage(false);
+    }
+  }, [uniqueId, src]);
+
+  const handleImageClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const result = reader.result as string;
+        setImageSrc(result);
+        setHasCustomImage(true);
+        localStorage.setItem(`editable-image-${uniqueId}`, result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleDelete = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    localStorage.removeItem(`editable-image-${uniqueId}`);
+    setImageSrc(src);
+    setHasCustomImage(false);
+  };
+
+  return (
+    <>
+      <div className={`relative group cursor-pointer overflow-hidden ${wrapperClassName || ''} ${className || ''}`} onClick={handleImageClick}>
+        <img src={imageSrc} className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 ${imageClassName || ''}`} alt={alt} {...props} />
+        
+        <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center transition-opacity duration-300">
+          <Camera className="text-white h-8 w-8 mb-2" />
+          <span className="text-white text-sm font-semibold text-center px-2">Click to change</span>
+          
+          {hasCustomImage && (
+            <button 
+              onClick={handleDelete}
+              className="mt-4 p-2 bg-red-500/80 hover:bg-red-500 text-white rounded-full transition-colors flex items-center gap-2"
+              title="Delete custom image"
+            >
+              <Trash2 className="w-4 h-4" />
+              <span className="text-xs font-semibold pr-2">Remove</span>
+            </button>
+          )}
+        </div>
+      </div>
+      
+      <input 
+        type="file" 
+        ref={fileInputRef} 
+        className="hidden" 
+        accept="image/*" 
+        onChange={handleFileChange} 
+      />
+    </>
+  );
+}
