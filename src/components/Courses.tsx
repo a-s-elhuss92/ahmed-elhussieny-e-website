@@ -6,12 +6,14 @@ import { db, auth } from "../firebase";
 import { collection, getDocs, doc, setDoc, updateDoc, deleteDoc, onSnapshot, query, where } from "firebase/firestore";
 import { onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut } from "firebase/auth";
 import { loadStripe } from "@stripe/stripe-js";
+import { useAuth } from "../AuthContext";
 
 // Make sure to add VITE_STRIPE_PUBLIC_KEY to your env variables
 const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY || "pk_test_placeholder");
 
 export default function Courses() {
   const { isRtl } = useLanguage();
+  const { editMode } = useAuth();
   const [courses, setCourses] = useState<any[]>([]);
   const [user, setUser] = useState<any>(null);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -48,7 +50,7 @@ export default function Courses() {
                 purchasedCourses: [],
                 createdAt: Date.now(),
                 updatedAt: Date.now()
-              });
+              }).catch(e => console.error("Error creating profile:", e));
             }
           });
           
@@ -285,6 +287,7 @@ export default function Courses() {
                     {isRtl ? "مقرراتي" : "My Courses"}
                   </button>
                   
+                  {editMode && (
                   <button 
                     onClick={() => {
                       setEditingCourse({ title: '', description: '', price: 0, imageUrl: '', videoUrl: '', trailerUrl: '' });
@@ -295,6 +298,7 @@ export default function Courses() {
                     <Plus className="w-4 h-4" />
                     {isRtl ? "إضافة كورس" : "Add Course"}
                   </button>
+                  )}
                 </div>
               </div>
             )}
@@ -382,7 +386,7 @@ export default function Courses() {
             {displayedCourses.map((course, index) => {
               // Check permissions
               const isAuthor = user && course.authorId === user.uid;
-              const canEdit = isAdmin || isAuthor;
+              const canEdit = editMode;
               
               // Check if user has bought or is pending
               const hasPurchased = userProfile?.purchasedCourses?.includes(course.id) || orders.find(o => o.courseId === course.id && o.status === 'paid');

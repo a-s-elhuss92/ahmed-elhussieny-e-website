@@ -5,7 +5,7 @@
 
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { portfolioData } from '../data';
+import { useContent } from '../ContentContext';
 import { AcademicCourse, PotentialCourseCategory, PhilosophyPillar } from '../types';
 import { 
   BookOpen, Users, Compass, BookOpenCheck, ChevronRight, 
@@ -14,6 +14,7 @@ import {
 import { useLanguage } from '../LanguageContext';
 
 export default function TeachingStatement() {
+  const { data: portfolioData } = useContent();
   const { language, t, isRtl } = useLanguage();
   const coursesDelivered = portfolioData.academicCourses;
   const potentialCourses = portfolioData.potentialCourses;

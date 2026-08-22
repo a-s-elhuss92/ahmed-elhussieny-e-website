@@ -4,15 +4,18 @@
  */
 
 import React, { useState, useEffect } from "react";
+import { ContentProvider } from "./ContentContext";
 import { MotionConfig, AnimatePresence, motion } from "motion/react";
 import Header from "./components/Header";
 import Hero from "./components/Hero";
+import Roadmap from "./components/Roadmap";
 import Experience from "./components/Experience";
 import Skills from "./components/Skills";
 import InteractiveLab from "./components/InteractiveLab";
 import Projects from "./components/Projects";
 import Competitions from "./components/Competitions";
 import Courses from "./components/Courses";
+import TaughtCourses from "./components/TaughtCourses";
 import LMSIntegrationGuide from "./components/LMSIntegrationGuide";
 import MediaGallery from "./components/MediaGallery";
 import Certificates from "./components/Certificates";
@@ -22,17 +25,18 @@ import TeachingStatement from "./components/TeachingStatement";
 import { DeliveredCourses } from "./components/DeliveredCourses";
 import TeachingInnovations from "./components/TeachingInnovations";
 import TeachingImpact from "./components/TeachingImpact";
-import IndustryPipeline from "./components/IndustryPipeline";
 import DiagnosticSimulator from "./components/DiagnosticSimulator";
 import MercedesSystems from "./components/MercedesSystems";
 import IndustrialServices from "./components/IndustrialServices";
-import Contact from "./components/Contact";
 import ThemeSwitcher from "./components/ThemeSwitcher";
 import AudioAmbient from "./components/AudioAmbient";
 import BackgroundSlider from "./components/BackgroundSlider";
 import MorphDivider from "./components/MorphDivider";
+import Chatbot from "./components/Chatbot";
+import QuickNav from "./components/QuickNav";
+import AdminSetup from "./components/AdminSetup";
 import { Track, Theme } from "./types";
-import { Wrench, BookOpen, Layers } from "lucide-react";
+import { Wrench, BookOpen, Layers, Lock } from "lucide-react";
 
 const THEME_PRESETS: Record<Theme, any> = {
   "formula-crimson": {
@@ -77,7 +81,7 @@ const THEME_PRESETS: Record<Theme, any> = {
   },
 };
 
-export default function App() {
+function AppContent() {
   const [currentTrack, setTrack] = useState<Track>(() => {
     const params = new URLSearchParams(window.location.search);
     const track = params.get("track");
@@ -110,6 +114,7 @@ export default function App() {
 
   const [activeTheme, setTheme] = useState<Theme>("formula-crimson");
   const [searchQuery, setSearchQuery] = useState("");
+  const [isAdminLoginOpen, setIsAdminLoginOpen] = useState(false);
   const [animationsEnabled, setAnimationsEnabled] = useState(() => {
     const saved = localStorage.getItem("ahmed_animations_enabled");
     return saved !== null ? saved === "true" : true;
@@ -140,7 +145,6 @@ export default function App() {
       style={activeStyle}
     >
       <BackgroundSlider />
-
       {wipeKey > 0 && animationsEnabled && (
         <motion.div
           key={wipeKey}
@@ -167,13 +171,11 @@ export default function App() {
           </motion.div>
         </motion.div>
       )}
-
       {!animationsEnabled && wipeKey > 0 && (
         <div className="hidden">
           {/* Immediate switch fallback is handled by displayTrack timeout but faster in this case? Actually we can just keep timeout same or reduce it */}
         </div>
       )}
-
       <MotionConfig reducedMotion={animationsEnabled ? "never" : "always"}>
         {/* Sticky Header Navigation */}
         <Header
@@ -186,7 +188,6 @@ export default function App() {
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}
         />
-
         {/* Main Portfolio Sections */}
         <main className="relative">
           {/* Dynamic Track Status Indicator on Sidebar (Desktop only) */}
@@ -227,88 +228,74 @@ export default function App() {
               <Wrench className="h-4 w-4" />
             </button>
           </div>
-
-          {/* Hero Banner Section */}
+          
+          {/* === Introduction & Overview === */}
           <Hero currentTrack={displayTrack} setTrack={handleTrackChange} />
-
           <MorphDivider />
-          {/* Experiences & Timeline Grid */}
-          <Experience currentTrack={displayTrack} searchQuery={searchQuery} />
-
+          
+          <Roadmap />
           <MorphDivider />
-          {/* Industrial & Consulting Services */}
-          <IndustrialServices />
-
-          <MorphDivider />
-          {/* Competencies & Skill gauges */}
+          
+          {/* === Core Competencies & Experience === */}
           <Skills currentTrack={displayTrack} />
-
           <MorphDivider />
-          {/* Interactive Lesson Planner & OBD Fault Sim Laboratory */}
-          <InteractiveLab />
-
+          
+          <Experience currentTrack={displayTrack} searchQuery={searchQuery} />
           <MorphDivider />
-          {/* Mercedes-Benz Deep Dive */}
-          <MercedesSystems />
-
-          <MorphDivider />
-          {/* Teaching Philosophy, Statements & Courses taught */}
-          <TeachingStatement />
-          <DeliveredCourses />
-
-          <MorphDivider />
-          {/* Pedagogy Innovations (Interactive Syllabus, Philosophy Video, Pivot Log, Dashboards) */}
-          <TeachingInnovations />
-
-          <MorphDivider />
-          {/* Evidence of Impact & Future Skills */}
-          <TeachingImpact />
-
-          <MorphDivider />
-          {/* Industry Pipeline */}
-          <IndustryPipeline />
-
-          <MorphDivider />
-          {/* Interactive Simulator */}
-          <DiagnosticSimulator />
-
-          <MorphDivider />
-          {/* Structured Projects Grid */}
-          <Projects currentTrack={displayTrack} searchQuery={searchQuery} />
-
-          <MorphDivider />
-          {/* Competitions */}
-          <Competitions />
-
-          <MorphDivider />
-          {/* Technical Courseware & Training Programs developed by Ahmed */}
-          <Courses />
-
-          <MorphDivider />
-          {/* LMS Integration Guide for LTI setups */}
-          <LMSIntegrationGuide />
-
-          <MorphDivider />
-          {/* Photo Gallery & Applied Research Media */}
-          <MediaGallery />
-
-          <MorphDivider />
-          {/* Certificates Showcase Gallery */}
+          
           <Certificates />
-
           <MorphDivider />
-          {/* Recommendations Section */}
+          
           <Recommendations />
-
           <MorphDivider />
-          {/* Social Media Embeds */}
+          
+          {/* === Automotive & Industrial Engineering === */}
+          <IndustrialServices />
+          <MorphDivider />
+          
+          <MercedesSystems />
+          <MorphDivider />
+          
+          <DiagnosticSimulator />
+          <MorphDivider />
+          
+          <Projects currentTrack={displayTrack} searchQuery={searchQuery} />
+          <MorphDivider />
+          
+          <Competitions />
+          <MorphDivider />
+          
+          {/* === Academic & STEM Education === */}
+          <TeachingStatement />
+          <MorphDivider />
+          
+          <DeliveredCourses />
+          <MorphDivider />
+          
+          <TaughtCourses />
+          <MorphDivider />
+          
+          <Courses />
+          <MorphDivider />
+          
+          <TeachingInnovations />
+          <MorphDivider />
+          
+          <InteractiveLab />
+          <MorphDivider />
+          
+          <LMSIntegrationGuide />
+          <MorphDivider />
+          
+          <TeachingImpact />
+          <MorphDivider />
+          
+          {/* === Media & Social === */}
+          <MediaGallery />
+          <MorphDivider />
+          
           <SocialFeeds />
-
-          <MorphDivider />
-          {/* Contact Form & Simulated Submission log */}
-          <Contact />
         </main>
-
         {/* Structured Minimalist Footer */}
         <footer className="border-t border-slate-900 bg-slate-950/50 py-12 mt-12">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
@@ -325,21 +312,38 @@ export default function App() {
                 </span>
               </div>
             </div>
-
             <div className="text-center sm:text-right">
               <p className="text-xs text-slate-400 font-sans">
                 &copy; {new Date().getFullYear()} Ahmed Samir Elhussieny. All
                 rights reserved.
               </p>
-              <p className="text-[10px] font-mono text-slate-500 mt-1">
+              <p className="text-[10px] font-mono text-slate-500 mt-1 flex items-center justify-center sm:justify-end gap-2">
                 Engineered with Educational Integrity & Mechanical Safety
+                <button 
+                  onClick={() => setIsAdminLoginOpen(true)}
+                  className="text-slate-600 hover:text-slate-400 transition-colors"
+                  aria-label="Admin Login"
+                >
+                  <Lock className="h-3 w-3" />
+                </button>
               </p>
             </div>
           </div>
         </footer>
+        <AdminSetup isOpen={isAdminLoginOpen} onClose={() => setIsAdminLoginOpen(false)} />
         <ThemeSwitcher />
         <AudioAmbient />
+        <Chatbot />
+        <QuickNav />
       </MotionConfig>
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <ContentProvider>
+      <AppContent />
+    </ContentProvider>
   );
 }

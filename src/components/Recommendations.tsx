@@ -11,17 +11,92 @@ type Recommendation = {
   avatar?: string;
   source: 'linkedin' | 'direct' | 'softcopy';
   fileUrl?: string;
+  hasFile?: boolean;
 };
 
 const initialRecommendations: Recommendation[] = [];
 
+import { db } from "../firebase";
+import { doc, getDoc, setDoc } from "firebase/firestore";
+import { saveFileToDB, loadFileFromDB, deleteFileFromDB } from '../lib/storageHelper';
+
+
+const saveRecsToDB = async (recs: Recommendation[]) => {
+  try {
+    const recsWithoutFiles = recs.map(r => {
+      const copy = { ...r };
+      if (copy.fileUrl && copy.fileUrl.length > 1000) {
+        const dataUrl = copy.fileUrl;
+        saveFileToDB('portfolio', 'recFile_' + copy.id, dataUrl).catch(e => console.error(e));
+        delete copy.fileUrl;
+        copy.hasFile = true;
+      }
+      return copy;
+    });
+    await setDoc(doc(db, 'portfolio', 'recommendations'), { recs: recsWithoutFiles });
+  } catch (err) {
+    console.error("Error saving to Firestore", err);
+  }
+};
+
+const loadRecsFromDB = async (): Promise<Recommendation[] | null> => {
+  try {
+    const docSnap = await getDoc(doc(db, 'portfolio', 'recommendations'));
+    if (docSnap.exists()) {
+      return docSnap.data().recs;
+    }
+    return null;
+  } catch (err) {
+    console.error("Error loading from Firestore", err);
+    return null;
+  }
+};
+
+const loadRecFile = async (id: string): Promise<string | null> => { return await loadFileFromDB('portfolio', 'recFile_' + id); };
+
+
+import { useAuth } from "../AuthContext";
 export default function Recommendations() {
+  const { editMode } = useAuth();
   const { isRtl } = useLanguage();
-  const [recs, setRecs] = useState<Recommendation[]>(initialRecommendations);
+  const [recs, _setRecs] = useState<Recommendation[]>(initialRecommendations);
+
+  React.useEffect(() => {
+    loadRecsFromDB().then((saved) => {
+      if (saved && saved.length > 0) {
+        _setRecs(saved);
+      }
+    });
+  }, []);
+
+  const saveRecs = (newRecs: Recommendation[]) => {
+    _setRecs(newRecs);
+    saveRecsToDB(newRecs);
+  };
+
   
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [viewingDoc, setViewingDoc] = useState<string | null>(null);
+  const [activeFileUrl, setActiveFileUrl] = useState<string | null>(null);
+
+  React.useEffect(() => {
+    if (viewingDoc) {
+      const rec = recs.find(r => r.id === viewingDoc);
+      if (rec) {
+        if (rec.fileUrl) {
+          setActiveFileUrl(rec.fileUrl);
+        } else if (rec.hasFile) {
+          loadRecFile(rec.id).then(url => {
+            if (url) setActiveFileUrl(url);
+          });
+        }
+      }
+    } else {
+      setActiveFileUrl(null);
+    }
+  }, [viewingDoc, recs]);
+
   
   // Verify state
   const [verifyStatus, setVerifyStatus] = useState<'idle' | 'authenticating' | 'verified'>('idle');
@@ -30,6 +105,17 @@ export default function Recommendations() {
   // Add Form State
   const [formData, setFormData] = useState({ name: '', role: '', content: '' });
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'submitting' | 'success'>('idle');
+
+  const [uploadFile, setUploadFile] = useState<File | null>(null);
+  const [uploadPreview, setUploadPreview] = useState<string | null>(null);
+
+  const handleDelete = async (id: string) => {
+    const updatedRecs = recs.filter(r => r.id !== id);
+    saveRecs(updatedRecs);
+    try {
+      await deleteFileFromDB('portfolio', 'recFile_' + id);
+    } catch(err) {}
+  };
 
   const handleVerify = (id: string) => {
     setVerifyingRec(id);
@@ -47,7 +133,7 @@ export default function Recommendations() {
     e.preventDefault();
     setSubmitStatus('submitting');
     setTimeout(() => {
-      setRecs([{
+      saveRecs([{
         id: Math.random().toString(),
         ...formData,
         source: 'direct'
@@ -64,7 +150,7 @@ export default function Recommendations() {
   const handleLinkedInImport = () => {
     setSubmitStatus('submitting');
     setTimeout(() => {
-      setRecs([{
+      saveRecs([{
         id: Math.random().toString(),
         name: 'Alex Rodriguez (Imported)',
         role: 'Senior Automotive Engineer',
@@ -79,26 +165,44 @@ export default function Recommendations() {
     }, 1500);
   };
 
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      if (file.size > 750 * 1024) {
+        alert("File must be under 750KB to sync globally.");
+        return;
+      }
+      setUploadFile(file);
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        setUploadPreview(ev.target?.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const handleUploadSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitStatus('submitting');
     setTimeout(() => {
-      setRecs([{
+      saveRecs([{
         id: Math.random().toString(),
-        name: 'Uploaded Softcopy',
+        name: uploadFile ? uploadFile.name : 'Uploaded Softcopy',
         role: 'Official Recommendation Letter',
         content: 'Scanned document uploaded successfully.',
-        source: 'softcopy'
+        source: 'softcopy',
+        fileUrl: uploadPreview || null
       }, ...recs]);
       setSubmitStatus('success');
       setTimeout(() => {
         setIsUploadModalOpen(false);
         setSubmitStatus('idle');
+        setUploadFile(null);
+        setUploadPreview(null);
       }, 1500);
     }, 1500);
   };
-
-  return (
+return (
     <section id="recommendations" className="py-24 relative bg-slate-950">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         
@@ -122,23 +226,25 @@ export default function Recommendations() {
         </div>
 
         {/* Action Buttons */}
-        <div className="flex flex-wrap justify-center gap-4 mb-12">
-          <button
-            onClick={() => setIsAddModalOpen(true)}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-slate-900 border border-slate-700 hover:border-bento-accent text-slate-200 hover:text-white text-sm font-bold rounded-xl transition-all shadow-lg hover:shadow-bento-accent/20"
-          >
-            <UserPlus className="h-4 w-4" />
-            {isRtl ? 'إضافة توصية' : 'Add Recommendation'}
-          </button>
-          
-          <button
-            onClick={() => setIsUploadModalOpen(true)}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-slate-900/50 border border-slate-800 hover:border-slate-500 text-slate-400 hover:text-slate-200 text-sm font-bold rounded-xl transition-all"
-          >
-            <Upload className="h-4 w-4" />
-            {isRtl ? 'رفع نسخة إلكترونية (للمالك)' : 'Upload Softcopy (Owner)'}
-          </button>
-        </div>
+        {editMode && (
+          <div className="flex flex-wrap justify-center gap-4 mb-12">
+            <button
+              onClick={() => setIsAddModalOpen(true)}
+              className="inline-flex items-center gap-2 px-6 py-3 bg-slate-900 border border-slate-700 hover:border-bento-accent text-slate-200 hover:text-white text-sm font-bold rounded-xl transition-all shadow-lg hover:shadow-bento-accent/20"
+            >
+              <UserPlus className="h-4 w-4" />
+              {isRtl ? 'إضافة توصية' : 'Add Recommendation'}
+            </button>
+            
+            <button
+              onClick={() => setIsUploadModalOpen(true)}
+              className="inline-flex items-center gap-2 px-6 py-3 bg-slate-900/50 border border-slate-800 hover:border-slate-500 text-slate-400 hover:text-slate-200 text-sm font-bold rounded-xl transition-all"
+            >
+              <Upload className="h-4 w-4" />
+              {isRtl ? 'رفع نسخة إلكترونية (للمالك)' : 'Upload Softcopy (Owner)'}
+            </button>
+          </div>
+        )}
 
         {/* Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -152,6 +258,15 @@ export default function Recommendations() {
                 exit={{ opacity: 0, scale: 0.9 }}
                 className="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-6 bento-glow relative overflow-hidden group"
               >
+
+                {rec.source === 'softcopy' && editMode && (
+                  <button
+                    onClick={(e) => { e.stopPropagation(); handleDelete(rec.id); }}
+                    className="absolute top-4 right-4 text-red-500 hover:text-red-400 bg-red-500/10 hover:bg-red-500/20 px-2 py-1 rounded text-xs opacity-0 group-hover:opacity-100 transition-opacity z-20"
+                  >
+                    Delete
+                  </button>
+                )}
                 {rec.source === 'linkedin' && (
                   <Linkedin className="absolute top-4 right-4 h-5 w-5 text-blue-500 opacity-20 group-hover:opacity-100 transition-opacity" />
                 )}
@@ -413,10 +528,22 @@ export default function Recommendations() {
                     <Upload className="h-8 w-8 text-slate-500 mx-auto mb-3" />
                     <p className="text-sm text-slate-300 font-semibold mb-1">Click to browse or drag & drop</p>
                     <p className="text-xs text-slate-500">PDF, JPG, or PNG (max 5MB)</p>
-                    <input type="file" className="hidden" id="file-upload" />
+                    <input type="file" onChange={handleFileChange} className="hidden" id="file-upload" accept="image/*,.pdf" />
                     <label htmlFor="file-upload" className="mt-4 inline-block px-4 py-2 bg-slate-800 text-slate-300 rounded-lg text-xs font-bold cursor-pointer hover:bg-slate-700">
                       Select File
                     </label>
+                    {uploadPreview && (
+                      <div className="mt-4">
+                        {uploadFile?.name.toLowerCase().endsWith('.pdf') ? (
+                          <div className="mx-auto h-32 w-24 bg-slate-800 rounded-lg border border-slate-600 flex items-center justify-center">
+                            <FileText className="h-10 w-10 text-emerald-400" />
+                          </div>
+                        ) : (
+                          <img src={uploadPreview} alt="Preview" className="mx-auto h-32 object-contain rounded-lg border border-slate-600" />
+                        )}
+                        <p className="text-xs text-emerald-400 mt-2 truncate max-w-[200px] mx-auto">{uploadFile?.name}</p>
+                      </div>
+                    )}
                   </div>
                   
                   <button
@@ -445,7 +572,7 @@ export default function Recommendations() {
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-slate-900 border border-slate-700 w-full max-w-2xl h-[80vh] rounded-2xl p-6 shadow-2xl relative flex flex-col"
+              className="bg-slate-900 border border-slate-700 w-full max-w-5xl h-[90vh] rounded-2xl p-6 shadow-2xl relative flex flex-col"
             >
               <button
                 onClick={() => setViewingDoc(null)}
@@ -473,16 +600,26 @@ export default function Recommendations() {
                 {(() => {
                   const activeRec = recs.find(r => r.id === viewingDoc);
                   return activeRec ? (
-                    <div className="relative z-10 w-full max-w-lg mx-auto">
+                    <div className="relative z-10 w-full max-w-4xl mx-auto h-full flex flex-col">
                       <div className="border-b border-slate-800 pb-6 mb-6">
                         <h4 className="text-2xl font-display font-bold text-slate-200 mb-1">{activeRec.name}</h4>
                         <p className="text-emerald-500 font-mono text-sm">{activeRec.role}</p>
                       </div>
                       
-                      <div className="prose prose-invert prose-slate max-w-none">
-                        <p className="text-slate-300 leading-loose whitespace-pre-wrap font-sans text-lg italic">
-                          "{activeRec.content}"
-                        </p>
+                      <div className="prose prose-invert prose-slate max-w-none flex-1 flex flex-col min-h-0">
+                        {activeFileUrl ? (
+                          activeFileUrl.startsWith('data:application/pdf') || activeRec.name.toLowerCase().endsWith('.pdf') ? (
+                            <iframe src={activeFileUrl} title="Document Preview" className="w-full flex-1 rounded-lg border border-slate-700 bg-white min-h-[70vh]" />
+                          ) : (
+                            <img src={activeFileUrl} alt="Document Preview" className="w-full flex-1 object-contain rounded-lg border border-slate-700 min-h-[70vh]" />
+                          )
+                        ) : activeRec.hasFile ? (
+                           <div className="flex items-center justify-center min-h-[70vh] text-slate-400">Loading document...</div>
+                        ) : (
+                          <p className="text-slate-300 leading-loose whitespace-pre-wrap font-sans text-lg italic">
+                            "{activeRec.content}"
+                          </p>
+                        )}
                       </div>
                       
                       <div className="mt-12 pt-6 border-t border-slate-800 text-center">

@@ -21,9 +21,9 @@ import {
 export const portfolioData = {
   personalInfo: {
     name: "Ahmed Samir",
-    title: "Lecturer",
+    title: "Automotive Engineer & Lecturer Assistant",
     subtitle:
-      "Bridging Higher Education Theory with Hands-On Engineering Mastery",
+      "OGS/NAIT Certified HSE Specialist | Bridging Academic Theory with Hands-On Industrial Execution",
     email: "a.elhussieny@outlook.com",
     phone: "+20 109999 2415 / +973 66380467",
     github: "https://github.com/AhmedElhussieny",
@@ -43,10 +43,10 @@ export const portfolioData = {
       period: "April 2026 - Present",
       track: "academic",
       responsibilities: [
-        "Deliver professional lecture and laboratory instruction across the Mechanical (Automotive) Engineering curricula.",
-        "Integrate the Problem-Based Learning (PBL) methodology utilising the structured '7-Step' PBL process to help students solve complex, real-world engineering challenges.",
-        "Deliver hands-on instruction for core modules: DA6100 (Fundamentals of Automotive Technology), MDA6109 (Hybrid & Electric Vehicle Technology I), and DA6107 (Powertrain & Chassis Systems II).",
-        "Provide active academic mentoring, direct applied undergraduate projects, and manage administrative, invigilation, and grading assessments.",
+        "Instructed 100+ undergraduate students across core Hybrid & EV Powertrain modules using hands-on diagnostic loops, resulting in elevated technical proficiency and readiness for modern automotive workshop environments.",
+        "Architected and implemented a Problem-Based Learning (PBL) curriculum utilising the structured '7-Step' PBL process, bridging advanced classroom theory with complex, real-world engineering troubleshooting.",
+        "Delivered critical, applied instruction for DA6100 (Fundamentals of Automotive Technology), MDA6109 (Hybrid & Electric Vehicle Technology I), and DA6107 (Powertrain & Chassis Systems II), successfully transitioning students from basic mechanical concepts to advanced electronic controls.",
+        "Spearheaded active academic mentoring and directed applied undergraduate projects, effectively streamlining administrative processes and invigilation to maintain high academic and grading standards.",
       ],
       skillsGained: [
         "PBL Instruction",
@@ -246,6 +246,31 @@ export const portfolioData = {
   ] as EducationItem[],
 
   certifications: [
+    // OGS / NAIT HSE Safety Diploma
+    {
+      name: "General Industry Safety and Health Diploma",
+      body: "Oil & Gas Skills (OGS) & NAIT",
+      year: "2018",
+      desc: "Jointly Issued by Oil & Gas Skills (OGS - Egyptian Petroleum Sector) & The Northern Alberta Institute of Technology (NAIT). Credential Verification Wallet Number: 513888.",
+    },
+    
+    // PhD Degree
+    {
+      name: "Ph.D. in Mechanical Engineering",
+      body: "Arab Academy for Science & Technology, Alexandria",
+      year: "Present",
+      desc: "Currently working on thesis. Modules: Numerical Optimum design, Automotive System Design, Advanced Fluid Dynamics, Advanced Computational Fluid Dynamics, Design & Statistical Analysis of Experimental & Autonomous Vehicles.",
+    },
+
+    
+    // BSc Degree
+    {
+      name: "B.Sc. in Mechanical Engineering (Mechatronics)",
+      body: "Arab Academy for Science & Technology, Alexandria",
+      year: "2016",
+      desc: "Graduated with Excellent grade. Major: Mechatronics. Graduation project: Grade A+ (Design Bracket-based Robot utilizing smart servo motors).",
+    },
+
     // Postgraduate MSc Degree Certificate
     {
       name: "M.Sc. in Automotive Engineering Degree Certificate",
@@ -410,7 +435,7 @@ export const portfolioData = {
 
   skillGroups: [
     {
-      category: "Academic & Pedagogical Skills",
+      category: "Academic & Curriculum Design",
       track: "academic",
       skills: [
         {
@@ -420,7 +445,7 @@ export const portfolioData = {
             "Facilitating interactive student-led research and analysis of complex engineering problems.",
         },
         {
-          name: "Syllabus & Lab Manual Design",
+          name: "Syllabus & Lab Manual Authoring",
           level: 92,
           description:
             "Drafting rigorous lab guides (e.g. thermodynamics, mechanics) with objective grading rubrics.",
@@ -440,44 +465,74 @@ export const portfolioData = {
       ],
     },
     {
-      category: "Automotive Systems & EV Technology",
-      track: "automotive",
+      category: "Industrial Engineering & Heavy Machinery",
+      track: "hybrid",
       skills: [
         {
-          name: "EV Powertrain & Battery Modeling",
-          level: 93,
+          name: "Turbo-Machinery Protection",
+          level: 95,
           description:
-            "Simulating hybrid battery architectures, BLDC sizing, and power electronic distribution models.",
+            "Practical execution of vibration monitoring, dynamic balancing, and laser machine alignment.",
         },
         {
-          name: "Hydrogen Fuel Cell Technology",
-          level: 85,
+          name: "Heavy Machinery Operations",
+          level: 92,
           description:
-            "Analyzing PEM fuel cell models, air/water heat management systems, and supercapacitor boosters.",
+            "Selection, troubleshooting, and maintenance of Industrial Pumps, Gas Compressors, and Gas Turbines.",
         },
         {
-          name: "Vehicle Dynamics & Chassis Design",
-          level: 91,
+          name: "Health & Safety (HSE)",
+          level: 96,
           description:
-            "Analyzing active suspension kinematics, steering geometry, and roll center optimization.",
+            "OGS/NAIT Certified General Industry Safety and Health Officer. Implementing strict safety protocols.",
         },
         {
-          name: "CAD, CFD & Additive Manufacturing",
-          level: 88,
+          name: "Precision Mechanical Maintenance",
+          level: 90,
           description:
-            "Drafting solid CAD geometries, simulating computational fluid dynamics, and researching WAAM properties.",
+            "Complex structural mechanical sealing installations across petrochemical processing plants.",
         },
       ],
     },
     {
-      category: "Advanced Systems Diagnostics",
+      category: "Engineering Hardware & Software",
+      track: "automotive",
+      skills: [
+        {
+          name: "MATLAB/Simulink & ANSYS",
+          level: 93,
+          description:
+            "Simulating hybrid battery architectures and executing finite element structural stress analysis.",
+        },
+        {
+          name: "Altium Designer & ECAD",
+          level: 91,
+          description:
+            "Designing multi-layer printed circuit boards (PCBs) and electrical schematic diagrams.",
+        },
+        {
+          name: "C/C++ & AVR Microcontrollers",
+          level: 88,
+          description:
+            "Programming logic for ATmega16/ATmega32, interrupt handling, and sensor interface architectures.",
+        },
+        {
+          name: "Robotics Ecosystems",
+          level: 92,
+          description:
+            "VEX Robotics, LEGO Mindstorms (NXT/EV3), High-Torque Smart Servo Kinematics.",
+        },
+      ],
+    },
+    {
+      category: "Advanced Diagnostics & Systems",
       track: "hybrid",
       skills: [
         {
           name: "Mercedes Xentry/Tab OBD-II Scan",
           level: 95,
           description:
-            "Interpreting direct diagnostic troubles codes, ECU telemetry, sensor logs, and wiring schematics.",
+            "Interpreting direct diagnostic trouble codes, ECU telemetry, sensor logs, and wiring schematics.",
         },
         {
           name: "CAN-bus & Network Analysis",
@@ -486,10 +541,10 @@ export const portfolioData = {
             "Analyzing controller area network data frames, multiplexed systems, and isolating electrical shorts.",
         },
         {
-          name: "Pneumatics & HVAC Diagnostics",
+          name: "HVAC & Pneumatics Diagnostics",
           level: 89,
           description:
-            "Troubleshooting AIRMATIC air suspension bellows, valve block pressures, and modern air-conditioning refrigerant circuits.",
+            "Troubleshooting AIRMATIC air suspension bellows, valve block pressures, and modern air-conditioning circuits.",
         },
         {
           name: "Industrial & Safety Engineering",
@@ -502,6 +557,82 @@ export const portfolioData = {
   ] as SkillGroup[],
 
   projects: [
+    {
+      id: "proj-humanoid",
+      title: "Autonomous Humanoid Robot",
+      category: "educational",
+      description:
+        "Mechanical Lead & Mobile Systems Developer for an A+ Grade Graduation Capstone involving humanoid robotics.",
+      longDescription:
+        "Designed a lightweight, bracket-based humanoid structural frame. Conducted exhaustive stress simulations using ANSYS to map torque loading on multi-axis smart servo motors. Coded an Android application from scratch featuring an integrated control dashboard to translate real-time touchscreen user input into complex kinematic movements and LED status commands. Architected serial communication protocols mapping the Android mobile environment to an Arduino ADK master controller via a high-performance HC-05 Bluetooth transceiver dongle.",
+      tags: ["Humanoid", "ANSYS", "Android App", "Arduino ADK", "Kinematics"],
+      outcomes: [
+        "Achieved A+ Grade Evaluation.",
+        "Built custom Android mobile interface for real-time control.",
+        "Validated structural integrity using ANSYS stress analysis."
+      ],
+      iconName: "Cpu",
+    },
+    {
+      id: "proj-book-scanner",
+      title: "Automated Book Scanner",
+      category: "educational",
+      description:
+        "Directed the mechanical chassis fabrication and programmed the system operational firmware on an ATmega32 AVR microcontroller.",
+      longDescription:
+        "Engineered an automated book scanner. Directed the mechanical chassis fabrication, calculated torque for precise stepper/servo motor selection, and programmed the system operational firmware on an ATmega32 AVR microcontroller.",
+      tags: ["ATmega32", "Stepper/Servo Motors", "Mechatronics"],
+      outcomes: [
+        "Fabricated functional mechanical chassis.",
+        "Programmed operational firmware on AVR microcontroller."
+      ],
+      iconName: "Wrench",
+    },
+    {
+      id: "proj-robocup-rescue",
+      title: "RoboCup Rescue Robot (Major B Category)",
+      category: "educational",
+      description:
+        "Developed an autonomous labyrinth traversal and victim-detection robotic platform.",
+      longDescription:
+        "Developed an autonomous labyrinth traversal and victim-detection robotic platform powered by an Arduino UNO core coupled with specialized sensor arrays for the RoboCup Rescue Major B Category.",
+      tags: ["RoboCup", "Arduino UNO", "Autonomous Navigation", "Sensors"],
+      outcomes: [
+        "Implemented autonomous labyrinth traversal algorithms.",
+        "Integrated sensor arrays for victim detection."
+      ],
+      iconName: "Cpu",
+    },
+    {
+      id: "proj-line-follower",
+      title: "High-Speed Autonomous Line-Follower",
+      category: "educational",
+      description:
+        "Programmed custom real-time sensor processing and motor feedback control algorithms.",
+      longDescription:
+        "Programmed custom real-time sensor processing and motor feedback control algorithms on an ATmega16 AVR microcontroller executing native C code for a high-speed autonomous line-follower robot.",
+      tags: ["ATmega16", "C Code", "Control Algorithms"],
+      outcomes: [
+        "Developed native C firmware.",
+        "Achieved high-speed real-time sensor processing."
+      ],
+      iconName: "Cpu",
+    },
+    {
+      id: "proj-logic-calc",
+      title: "Pure Logic Arithmetic Hardware Calculator",
+      category: "educational",
+      description:
+        "Architected and hardwired a multi-function calculation board using discrete logic gates only.",
+      longDescription:
+        "Architected and hardwired a multi-function calculation board using discrete logic gates only, operating independently without a microcontroller.",
+      tags: ["Digital Logic", "Hardware", "Discrete Gates"],
+      outcomes: [
+        "Built a fully functional calculator using only logic gates.",
+        "Demonstrated deep understanding of digital logic architecture."
+      ],
+      iconName: "Cpu",
+    },
     {
       id: "proj1",
       title: "Suspension Chassis WAAM Optimization",
@@ -659,7 +790,7 @@ export const portfolioData = {
         "Regenerative Braking Power-Capture Simulators",
         "Simscape Thermal Management and Fluid Network Loops",
       ],
-      imagePath: "/src/assets/images/ev_battery_simulation_1782491808275.jpg",
+      imagePath: "/images/ev_battery_simulation_1782491808275.jpg",
     },
     {
       id: "course2",
@@ -677,7 +808,7 @@ export const portfolioData = {
         "Dual-Channel Oscilloscope Crank-Cam Timing Analysis",
       ],
       imagePath:
-        "/src/assets/images/mercedes_diagnostic_training_1782491789927.jpg",
+        "/images/mercedes_diagnostic_training_1782491789927.jpg",
     },
     {
       id: "course3",
@@ -694,7 +825,7 @@ export const portfolioData = {
         "Bluetooth Serial Communication & Android App Sockets",
         "CAN-bus Shield Transceivers & Node-to-Node Telemetry",
       ],
-      imagePath: "/src/assets/images/stem_robotics_olympiad_1782491769400.jpg",
+      imagePath: "/images/stem_robotics_olympiad_1782491769400.jpg",
     },
   ] as CourseItem[],
 
@@ -706,7 +837,7 @@ export const portfolioData = {
         "Coaching and mentoring Al-Ryada University's collegiate engineering team through the design, fabrication, and simulation of their first high-performance formula-style open-wheel race car.",
       category: "Formula Student",
       type: "image",
-      imagePath: "/src/assets/images/formula_student_chassis_1782491736992.jpg",
+      imagePath: "/images/formula_student_chassis_1782491736992.jpg",
     },
     {
       id: "media2",
@@ -715,7 +846,7 @@ export const portfolioData = {
         "Guiding a student engineering group in the testing tank, calibrating thruster dynamics, and conducting structural waterproofing stress checks of a mechatronics-controlled ROV.",
       category: "Research Lab",
       type: "image",
-      imagePath: "/src/assets/images/underwater_rov_test_1782491753713.jpg",
+      imagePath: "/images/underwater_rov_test_1782491753713.jpg",
     },
     {
       id: "media3",
@@ -724,7 +855,7 @@ export const portfolioData = {
         "Preparing and mentoring student groups at the Young Leaders Academy for the national STEM Olympiad, engineering LEGO EV3 and VEX robotic logic.",
       category: "STEM Pedagogy",
       type: "image",
-      imagePath: "/src/assets/images/stem_robotics_olympiad_1782491769400.jpg",
+      imagePath: "/images/stem_robotics_olympiad_1782491769400.jpg",
     },
     {
       id: "media4",
@@ -734,7 +865,7 @@ export const portfolioData = {
       category: "Vocational",
       type: "image",
       imagePath:
-        "/src/assets/images/mercedes_diagnostic_training_1782491789927.jpg",
+        "/images/mercedes_diagnostic_training_1782491789927.jpg",
     },
   ] as MediaItem[],
 
@@ -899,117 +1030,133 @@ export const portfolioData = {
   
   competitions: [
     {
-      id: "lego",
-      name: "LEGO Robotics Competition",
-      role: "Team Coach & Mentor",
-      organization: "STEM Academy",
-      description: "Mentored students in designing, building, and programming LEGO Mindstorms EV3 robots to complete complex missions on a thematic playing field.",
+      id: "robogames-intl",
+      name: "International RoboGames (USA)",
+      role: "National Team Coach",
+      organization: "Egyptian National Team (2018)",
+      description: "Selected to lead the Egyptian National Team at the global finals in the United States, managing technical logistics and strategy.",
       achievements: [
-        "Achieved top 3 ranking in regional design evaluation.",
-        "Developed custom autonomous navigation logic using ultrasonic and color sensors."
-      ],
-      technicalChallenges: [
-        "Sensor calibration in variable lighting conditions.",
-        "Optimizing gear ratios for precise maneuvering."
-      ],
-      feedback: "Excellent demonstration of engineering principles and teamwork under time constraints."
+        "Managed technical logistics and strategy for the Egyptian National Team."
+      ]
     },
     {
-      id: "vex",
-      name: "VEX Robotics Competition",
-      role: "Lead Technical Advisor",
-      organization: "Youth Engineering Initiative",
-      description: "Guided a high school team in the VEX Robotics Competition, focusing on mechanical design, custom chassis fabrication, and driver-controlled strategies.",
+      id: "robogames-egypt",
+      name: "RoboGames Egypt",
+      role: "Team Coach",
+      organization: "Sumo Robotics Category (2018)",
+      description: "Mentored and guided the team to a 1st Place finish in the Sumo Robotics Category using high-torque mechanical strategies.",
       achievements: [
-        "Won the Excellence Award at the national level.",
-        "Designed an innovative multi-stage lift mechanism."
+        "1st Place finish in the Sumo Robotics Category."
       ],
       technicalChallenges: [
-        "Managing power limits and motor burnouts during intensive matches.",
-        "Implementing precise PID control for autonomous routines."
-      ],
-      feedback: "The team's robot design was highly innovative and robust."
+        "Implementing high-torque mechanical strategies."
+      ]
     },
     {
-      id: "minesweeper",
-      name: "Minesweeper: Towards a Landmine-free World",
-      role: "Robotics Engineer",
-      organization: "University Robotics Club",
-      description: "Participated in an international humanitarian robotics competition to build an autonomous rover capable of detecting simulated surface and buried landmines.",
+      id: "vex-egypt",
+      name: "VEX Robotics Egypt",
+      role: "Team Coach",
+      organization: "VEX Robotics Platform (2017)",
+      description: "Coached students in C++ programming and structural design using the VEX robotics platform, securing a top-15 national finish.",
       achievements: [
-        "Successfully mapped and detected 90% of the simulated mines.",
-        "Integrated custom electromagnetic induction sensors with a ROS-based navigation stack."
+        "Top-15 national finish."
       ],
       technicalChallenges: [
-        "Filtering noise from the metal detector array.",
-        "Maintaining accurate localization in uneven, GPS-denied terrain."
-      ],
-      feedback: "A commendable contribution to humanitarian technology applications."
+        "C++ programming and structural design."
+      ]
     },
     {
-      id: "rov",
+      id: "fll",
+      name: "FIRST LEGO League (FLL)",
+      role: "Multi-Year Coach & Mentor",
+      organization: "STEM Youth Development (2006–2013)",
+      description: "Championed youth STEM development across multiple seasons. Led teams using LEGO Mindstorms to win 1st Award in Robot Design and Performance.",
+      achievements: [
+        "1st Award in Robot Design and Performance (2010).",
+        "Best Research Award (2013).",
+        "5th-place finish (2006)."
+      ]
+    },
+    {
+      id: "wro",
+      name: "World Robot Olympiad (WRO)",
+      role: "Global Finalist & 1st Place Champion",
+      organization: "Autonomous Soccer Category (2011)",
+      description: "Programmed and built autonomous soccer robots using C/C++ and custom sensor arrays. Secured 1st Place in Egypt and ranked in the Top 16 worldwide at the global finals.",
+      achievements: [
+        "1st Place in Egypt.",
+        "Top 16 worldwide at the global finals."
+      ],
+      technicalChallenges: [
+        "Programmed autonomous behaviors using C/C++.",
+        "Integrated custom sensor arrays for ball tracking."
+      ]
+    },
+    {
+      id: "mate-rov",
       name: "MATE ROV Competition",
-      role: "Technical Supervisor",
-      organization: "Collegiate Engineering Program",
-      description: "Supervised engineering students in the design, construction, and testing of underwater Remotely Operated Vehicles (ROVs) for regional competition.",
+      role: "Electrical & Safety Officer",
+      organization: "Underwater Robotics (2013)",
+      description: "Designed the power distribution systems and safety circuit architecture using Altium Designer for an underwater remotely operated vehicle, achieving an 8th Place finish.",
       achievements: [
-        "Advised on waterproofing electronics and propulsion systems.",
-        "Facilitated dynamic testing in aquatic environments.",
-        "Enhanced student understanding of fluid dynamics and mechatronics."
+        "8th Place finish."
       ],
       technicalChallenges: [
-        "Ensuring complete water-tightness of custom electronic housings at depth.",
-        "Managing buoyancy and center of gravity for stable underwater operation."
-      ],
-      feedback: "The ROV demonstrated exceptional maneuverability and structural integrity."
+        "PCB layout and circuit architecture using Altium Designer."
+      ]
     },
     {
-      id: "wro-soccer",
-      name: "WRO Soccer Category",
-      role: "Robotics Coach",
-      organization: "National Robotics Team",
-      description: "Trained students for the World Robot Olympiad (WRO) Soccer category, building autonomous robots that play soccer using infrared ball tracking and compass sensors.",
+      id: "techno-innovation",
+      name: "Techno Innovation Competition",
+      role: "Gold Medalist",
+      organization: "Embedded Systems (2010)",
+      description: "Awarded the Gold Medal (1st Place) in Alexandria for an embedded systems project powered by AVR microcontrollers.",
       achievements: [
-        "Advanced to the international finals.",
-        "Engineered an omnidirectional drive system for rapid repositioning."
+        "Gold Medal (1st Place) in Alexandria."
       ],
       technicalChallenges: [
-        "Achieving reliable IR ball detection amidst ambient light interference.",
-        "Developing advanced striker and goalie behavioral algorithms."
-      ],
-      feedback: "Strategic gameplay and rapid mechanical responses were standout features of the team's robots."
-    },
-    {
-      id: "robogames-sumo",
-      name: "ROBOGAMES Sumo Category",
-      role: "Lead Engineer",
-      organization: "Independent Robotics Group",
-      description: "Designed and programmed a fully autonomous Mini-Sumo robot aiming to push opponents out of the ring utilizing high-torque motors and fast-response sensors.",
-      achievements: [
-        "Placed 1st in the regional qualifiers.",
-        "Constructed a highly durable, low-profile chassis from machined aluminum."
-      ],
-      technicalChallenges: [
-        "Maximizing traction and pushing power within strict weight limits.",
-        "Minimizing sensor reaction time to detect opponent movements instantly."
-      ],
-      feedback: "An aggressive and mechanically flawless sumo robot design."
+        "Developed custom firmware for AVR microcontrollers."
+      ]
     },
     {
       id: "isef",
-      name: "ISEF Scientific Competitions",
-      role: "Scientific Mentor",
-      organization: "Science & Engineering Fair",
-      description: "Mentored high school students in conducting rigorous scientific research and engineering projects for the International Science and Engineering Fair.",
+      name: "Intel Science & Engineering Fair (ISEF)",
+      role: "1st Place Winner",
+      organization: "Transportation Category (2008)",
+      description: "Engineered a novel system in the Transportation Category, running structural stress and fluid dynamics simulations in ANSYS to secure 1st Place.",
       achievements: [
-        "Guided projects to win 'Best of Category' awards.",
-        "Assisted in developing patentable mechanical and environmental solutions."
+        "1st Place in Transportation Category."
       ],
       technicalChallenges: [
-        "Ensuring experimental design met stringent international academic standards.",
-        "Helping students articulate complex engineering concepts effectively."
+        "FEA and CFD simulations using ANSYS."
+      ]
+    },
+    {
+      id: "minesweepers",
+      name: "Minesweepers Competition",
+      role: "Roboticist",
+      organization: "German University in Cairo (2012)",
+      description: "Developed landmine-detection robotic platforms at the German University in Cairo (GUC), implementing AVR-based embedded firmware in C for real-time sensor processing.",
+      achievements: [
+        "Developed autonomous landmine-detection platform."
       ],
-      feedback: "The mentored projects showcased high levels of innovation and scientific rigor."
+      technicalChallenges: [
+        "Implemented AVR-based embedded firmware in C for real-time sensor processing."
+      ]
+    },
+    {
+      id: "egypt-science",
+      name: "Egypt Science & Engineering Fairs",
+      role: "Research Excellence",
+      organization: "National Science Symposiums (2009–2012)",
+      description: "Won Best Research Award (2009) and actively competed in top-tier national science symposiums using data validated by computational software.",
+      achievements: [
+        "Best Research Award (2009).",
+        "Competed in top-tier national science symposiums."
+      ],
+      technicalChallenges: [
+        "Data validation via computational software."
+      ]
     }
   ] as CompetitionItem[],
 };

@@ -2,9 +2,10 @@ import React from "react";
 import { motion } from "motion/react";
 import { useLanguage } from "../LanguageContext";
 import { Youtube, Linkedin, ExternalLink, Users, Briefcase, Award } from "lucide-react";
-import { portfolioData } from "../data";
+import { useContent } from "../ContentContext";
 
 export default function SocialFeeds() {
+  const { data: portfolioData } = useContent();
   const { language, isRtl } = useLanguage();
   const { personalInfo } = portfolioData;
 

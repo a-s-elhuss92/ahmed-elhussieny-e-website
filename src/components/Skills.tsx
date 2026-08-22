@@ -6,7 +6,7 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Track } from "../types";
-import { portfolioData } from "../data";
+import { useContent } from "../ContentContext";
 import {
   Sparkles,
   Check,
@@ -18,6 +18,8 @@ import {
   X,
 } from "lucide-react";
 import { useLanguage } from "../LanguageContext";
+import { useAuth } from "../AuthContext";
+import skillsIllustration from "../assets/images/skills_illustration_1785856717081.jpg";
 import {
   Radar,
   RadarChart,
@@ -58,7 +60,9 @@ interface SkillsProps {
 }
 
 export default function Skills({ currentTrack }: SkillsProps) {
+  const { data: portfolioData } = useContent();
   const { language, t, isRtl } = useLanguage();
+  const { editMode } = useAuth();
   const skillGroups = portfolioData.skillGroups;
   const [viewType, setViewType] = useState<"bars" | "radar" | "pie">("bars");
   const [filterCategory, setFilterCategory] = useState<string>("All");
@@ -212,6 +216,32 @@ export default function Skills({ currentTrack }: SkillsProps) {
             </p>
           </div>
 
+          {/* Illustration Banner */}
+          <div className="w-full mt-10 mb-8 rounded-3xl overflow-hidden border border-slate-800/80 shadow-2xl relative">
+            <div className="absolute inset-0 bg-slate-950/20 mix-blend-overlay pointer-events-none" />
+            <img 
+              src={skillsIllustration} 
+              alt="Engineering & Educational Skills Illustration" 
+              className="w-full h-64 md:h-96 object-cover object-center hover:scale-105 transition-transform duration-700"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent pointer-events-none" />
+            <div className="absolute bottom-6 left-6 right-6 flex items-center justify-between">
+              <div className="bg-slate-900/80 backdrop-blur-md border border-slate-700 rounded-xl p-4 max-w-lg shadow-xl">
+                <div className="flex items-center gap-2 mb-2">
+                  <Sparkles className="h-4 w-4 text-emerald-400" />
+                  <span className="text-xs font-mono font-bold text-white uppercase tracking-wider">
+                    {isRtl ? "كفاءة متعددة التخصصات" : "Cross-Disciplinary Expertise"}
+                  </span>
+                </div>
+                <p className="text-sm text-slate-300 leading-relaxed font-sans">
+                  {isRtl 
+                    ? "دمج الهندسة الصناعية والسيارات مع منهجيات التدريس المبتكرة (STEM)، باستخدام أحدث البرمجيات وأدوات التشخيص الفني."
+                    : "Fusing automotive & industrial engineering with innovative STEM teaching methodologies, utilizing cutting-edge software and technical diagnostic tools."}
+                </p>
+              </div>
+            </div>
+          </div>
+
           {/* Category Filter Pills */}
           <div className="flex flex-wrap justify-center gap-3">
             {[
@@ -244,6 +274,7 @@ export default function Skills({ currentTrack }: SkillsProps) {
           </div>
 
           {/* Suggest Skill Button */}
+          {editMode && (
           <button
             onClick={() => setIsSuggestModalOpen(true)}
             className="mt-6 inline-flex items-center gap-2 px-5 py-2 bg-slate-900/80 border border-slate-700/80 hover:border-slate-500/80 hover:bg-slate-800 text-slate-300 hover:text-white text-sm font-semibold rounded-lg transition-all duration-300 shadow-md"
@@ -251,6 +282,7 @@ export default function Skills({ currentTrack }: SkillsProps) {
             <Plus className="h-4 w-4 text-bento-accent" />
             <span>{isRtl ? "اقتراح مهارة جديدة" : "Suggest a Skill"}</span>
           </button>
+          )}
         </div>
 
         {/* View Toggle */}

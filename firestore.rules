@@ -10,7 +10,7 @@ service cloud.firestore {
     }
     
     function isAdmin() {
-      return isSignedIn() && (request.auth.token.email == 'ahmed.samir.elhussieny@gmail.com' || 
+      return isSignedIn() && ((request.auth.token.email == 'ahmed.samir.elhussieny@gmail.com' || request.auth.token.email == 'a.s.elhussieny@gmail.com' || request.auth.token.email == 'a.elhussieny@outlook.com') || 
         (exists(/databases/$(database)/documents/userProfiles/$(request.auth.uid)) && 
          get(/databases/$(database)/documents/userProfiles/$(request.auth.uid)).data.isAdmin == true));
     }
@@ -109,5 +109,11 @@ service cloud.firestore {
       allow update: if isAdmin() && isValidId(orderId) &&
         incoming().diff(existing()).affectedKeys().hasOnly(['status']);
     }
+
+    match /portfolio/{document=**} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
   }
 }
+

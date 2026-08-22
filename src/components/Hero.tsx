@@ -3,10 +3,13 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+
 import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Track } from "../types";
-import { portfolioData } from "../data";
+import { useContent } from "../ContentContext";
+import { useAuth } from '../AuthContext';
+import { loadFileFromDB } from "../lib/storageHelper";
 import {
   BookOpen,
   Wrench,
@@ -25,6 +28,8 @@ import {
   PictureInPicture,
 } from "lucide-react";
 import { useLanguage } from "../LanguageContext";
+import { db } from "../firebase";
+import { doc, onSnapshot, setDoc } from "firebase/firestore";
 
 interface HeroProps {
   currentTrack: Track;
@@ -39,10 +44,45 @@ const formatTime = (time: number) => {
 };
 
 export default function Hero({ currentTrack, setTrack }: HeroProps) {
+  const { data: portfolioData } = useContent();
   const { name } = portfolioData.personalInfo;
   const { language, t, isRtl } = useLanguage();
   const [isVideoLoaded, setIsVideoLoaded] = useState(false);
-  const [videoUrl] = useState(() => `/video4.mp4?v=${Date.now()}`);
+  const [customVideoUrl, setCustomVideoUrl] = useState('');
+  
+
+  
+  const { isOwner } = useAuth();
+  useEffect(() => {
+    const unsub = onSnapshot(doc(db, 'portfolio', 'globalSettings'), async (docSnap) => {
+      if (isOwner && (!docSnap.exists() || docSnap.data().heroVideoUrl !== '/video4.mp4')) {
+        // Auto-update database to use the newly uploaded video one time for admins
+        setDoc(doc(db, 'portfolio', 'globalSettings'), { heroVideoUrl: '/video4.mp4' }, { merge: true }).catch(console.error);
+      }
+      
+      if (docSnap.exists() && docSnap.data().heroVideoUrl) {
+        let url = docSnap.data().heroVideoUrl;
+        
+        if (url.startsWith('db:hero_video_custom')) {
+            setCustomVideoUrl('/video4.mp4');
+            return;
+        }
+
+        if (url.startsWith('db:')) {
+           const dbKey = url.replace('db:', '');
+           const loadedUrl = await loadFileFromDB('portfolio', dbKey);
+           if (loadedUrl) {
+             setCustomVideoUrl(loadedUrl);
+             return;
+           }
+        }
+        setCustomVideoUrl(url);
+      } else {
+        setCustomVideoUrl('');
+      }
+    });
+    return () => unsub();
+  }, [isOwner]);
   
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -105,7 +145,7 @@ export default function Hero({ currentTrack, setTrack }: HeroProps) {
   useEffect(() => {
     const timer = setTimeout(() => setIsVideoLoaded(true), 1500);
     return () => clearTimeout(timer);
-  }, []);
+  }, [isOwner]);
 
   // Track configurations for Hero themes
   const heroThemes = {
@@ -251,217 +291,71 @@ export default function Hero({ currentTrack, setTrack }: HeroProps) {
                   🎯 {activeTheme.tagline}
                 </p>
 
+                <div className="space-y-4 pt-2">
+                  <p className="font-sans text-sm text-slate-300 leading-relaxed max-w-2xl">
+                    {t("hero.aboutMe")}
+                  </p>
+
+                  <div className="bg-slate-900/30 border border-slate-800/50 rounded-xl p-4 max-w-2xl">
+                    <h3 className="text-xs font-mono font-semibold text-slate-200 mb-3 uppercase tracking-wider">
+                      {t("hero.highlightsTitle")}
+                    </h3>
+                    <ul className="space-y-2">
+                      {[1, 2, 3, 4].map((num) => (
+                        <li key={num} className="flex items-start gap-2.5">
+                          <Award className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                          <span className="text-sm font-sans text-slate-300 leading-tight">
+                            {t(`hero.highlight${num}`)}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+
                 {/* Narrative Description - Video Introduction */}
                 <motion.div 
-                  ref={containerRef as any}
-                  className="mt-8 rounded-2xl overflow-hidden border border-slate-800 shadow-2xl shadow-black/50 max-w-xs md:max-w-sm aspect-[9/16] bg-slate-950 relative group cursor-pointer"
-                  onMouseEnter={() => setIsHoveringVideo(true)}
-                  onMouseLeave={() => setIsHoveringVideo(false)}
-                  whileHover={{ scale: 1.02 }}
-                  transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                  className="mt-8 rounded-2xl overflow-hidden border border-slate-800 shadow-2xl shadow-black/50 w-full max-w-sm aspect-[9/16] bg-slate-950 mx-auto lg:mx-0 relative"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.2 }}
                 >
-                  {!isVideoLoaded && (
-                    <div className="absolute inset-0 bg-slate-900 overflow-hidden flex items-center justify-center z-10">
-                      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent -translate-x-full animate-[shimmer_2s_infinite]" />
-                      <div className="w-16 h-16 rounded-full border-4 border-slate-800 border-t-emerald-500 animate-spin" />
-                    </div>
-                  )}
-                  <video
-                    ref={videoRef}
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    preload="auto"
-                    poster="/profile.jpg"
-                    onLoadedData={() => setIsVideoLoaded(true)}
-                    onCanPlay={() => setIsVideoLoaded(true)}
-                    onCanPlayThrough={() => setIsVideoLoaded(true)}
-                    onPlaying={() => { setIsVideoLoaded(true); setIsPlaying(true); }}
-                    onPause={() => setIsPlaying(false)}
-                    onLoad={() => setIsVideoLoaded(true)}
-                    onError={(e) => {
-                      console.error("Video error:", e);
-                      setIsPlaying(false);
-                      setIsVideoLoaded(true); // show fallback
-                    }}
-                    onTimeUpdate={() => {
-                      if (videoRef.current) {
-                        setVideoProgress(videoRef.current.currentTime);
-                      }
-                    }}
-                    onLoadedMetadata={() => {
-                      if (videoRef.current) {
-                        setVideoDuration(videoRef.current.duration);
-                      }
-                    }}
-                    className={`w-full h-full object-cover transition-opacity duration-700 ${isVideoLoaded ? 'opacity-100' : 'opacity-0'}`}
-                    onClick={() => {
-                      if (isPlaying) {
-                        setIsPlaying(false);
-                      } else {
-                        setIsPlaying(true);
-                      }
-                    }}
-                  >
-                    <source src={videoUrl} type="video/mp4" />
-                    Your browser does not support the video tag.
-                  </video>
-                  
-                  {/* 3. Safe Visual Fallback */}
-                  {(!isPlaying || !isVideoLoaded) && (
-                    <div className={`absolute inset-0 w-full h-full flex items-center justify-center transition-opacity duration-500 ${(!isPlaying || !isVideoLoaded) ? 'opacity-100 z-20' : 'opacity-0 -z-10'}`}>
-                      <img 
-                        src="/profile.jpg" 
-                        alt="Video Fallback Cover" 
-                        className="absolute inset-0 w-full h-full object-cover pointer-events-none"
-                      />
-                      <div className="absolute inset-0 bg-slate-950/40 pointer-events-none" />
-                      <button 
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          if (videoRef.current) {
-                            const p = videoRef.current.play();
-                            if (p !== undefined) {
-                              p.then(() => setIsPlaying(true)).catch(console.error);
-                            } else {
-                              setIsPlaying(true);
-                            }
-                          } else {
-                            setIsPlaying(true);
-                          }
-                        }}
-                        className="relative z-30 flex flex-col items-center justify-center gap-3 group cursor-pointer"
+                  {customVideoUrl ? (
+                    customVideoUrl.includes('youtube.com') || customVideoUrl.includes('youtu.be') ? (
+                      <iframe
+                        className="w-full h-full object-cover"
+                        src={customVideoUrl.includes('youtube.com/watch?v=') ? customVideoUrl.replace('watch?v=', 'embed/') : customVideoUrl}
+                        title="Hero Video"
+                        frameBorder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                      ></iframe>
+                    ) : (
+                      <video
+                        className="w-full h-full object-cover"
+                        src={customVideoUrl}
+                        controls
+                        playsInline
+                        muted
+                        preload="metadata"
+                        poster="/profile.jpg"
                       >
-                        <div className="h-20 w-20 rounded-full bg-emerald-500/90 text-slate-950 flex items-center justify-center shadow-[0_0_30px_rgba(16,185,129,0.3)] group-hover:scale-110 group-hover:bg-emerald-400 transition-all duration-300">
-                          <Play className="h-8 w-8 fill-current ml-1" />
-                        </div>
-                        <span className="text-white font-display font-bold tracking-widest uppercase text-sm drop-shadow-md">
-                          {isRtl ? 'اضغط للتشغيل' : 'Click to Play'}
-                        </span>
-                      </button>
-                    </div>
-                  )}
-                  
-                  {/* Custom Controls Overlay */}
-                  <div className={`absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/90 via-black/50 to-transparent transition-opacity duration-300 ${isHoveringVideo || !isPlaying ? 'opacity-100' : 'opacity-0'}`}>
-                    
-                    {/* Progress Bar */}
-                    <div 
-                      className="w-full h-1.5 bg-white/20 rounded-full mb-4 cursor-pointer relative group/progress"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (videoRef.current && videoDuration) {
-                          const rect = e.currentTarget.getBoundingClientRect();
-                          const pos = (e.clientX - rect.left) / rect.width;
-                          videoRef.current.currentTime = pos * videoDuration;
-                          setVideoProgress(pos * videoDuration);
-                        }
-                      }}
+                        Your browser does not support the video tag.
+                      </video>
+                    )
+                  ) : (
+                    <video
+                      className="w-full h-full object-cover"
+                      src="/video4.mp4"
+                      controls
+                      playsInline
+                      muted
+                      preload="metadata"
+                      poster="/profile.jpg"
                     >
-                      <div 
-                        className={`absolute top-0 left-0 h-full rounded-full ${
-                          currentTrack === "academic" ? "bg-blue-500" :
-                          currentTrack === "automotive" ? "bg-orange-500" :
-                          "bg-emerald-500"
-                        }`}
-                        style={{ width: `${videoDuration ? (videoProgress / videoDuration) * 100 : 0}%` }}
-                      />
-                      <div 
-                        className={`absolute top-1/2 -translate-y-1/2 -ml-1.5 w-3 h-3 rounded-full opacity-0 group-hover/progress:opacity-100 transition-opacity ${
-                          currentTrack === "academic" ? "bg-blue-400" :
-                          currentTrack === "automotive" ? "bg-orange-400" :
-                          "bg-emerald-400"
-                        }`}
-                        style={{ left: `${videoDuration ? (videoProgress / videoDuration) * 100 : 0}%` }}
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-3">
-                        <button 
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setIsPlaying(!isPlaying);
-                          }}
-                          className={`p-2 rounded-full bg-white/10 text-white backdrop-blur-sm transition-colors ${
-                            currentTrack === "academic" ? "hover:bg-blue-500/30 hover:text-blue-400" :
-                            currentTrack === "automotive" ? "hover:bg-orange-500/30 hover:text-orange-400" :
-                            "hover:bg-emerald-500/30 hover:text-emerald-400"
-                          }`}
-                        >
-                          {isPlaying ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current ml-0.5" />}
-                        </button>
-                        
-                        <div className="text-xs font-mono text-white/80 tabular-nums select-none">
-                          {formatTime(videoProgress)} / {formatTime(videoDuration)}
-                        </div>
-                      </div>
-                      
-                      <div className="flex items-center gap-2">
-                        <button 
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setIsMuted(!isMuted);
-                          }}
-                          className={`p-2 rounded-full bg-white/10 text-white backdrop-blur-sm transition-colors ${
-                            currentTrack === "academic" ? "hover:bg-blue-500/30 hover:text-blue-400" :
-                            currentTrack === "automotive" ? "hover:bg-orange-500/30 hover:text-orange-400" :
-                            "hover:bg-emerald-500/30 hover:text-emerald-400"
-                          }`}
-                        >
-                          {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-                        </button>
-                        
-                        <button 
-                          onClick={async (e) => {
-                            e.stopPropagation();
-                            try {
-                              if (document.pictureInPictureElement) {
-                                await document.exitPictureInPicture();
-                              } else if (videoRef.current && document.pictureInPictureEnabled) {
-                                await videoRef.current.requestPictureInPicture();
-                              }
-                            } catch (error) {
-                              console.error("PiP failed", error);
-                            }
-                          }}
-                          className={`p-2 rounded-full bg-white/10 text-white backdrop-blur-sm transition-colors hidden sm:block ${
-                            currentTrack === "academic" ? "hover:bg-blue-500/30 hover:text-blue-400" :
-                            currentTrack === "automotive" ? "hover:bg-orange-500/30 hover:text-orange-400" :
-                            "hover:bg-emerald-500/30 hover:text-emerald-400"
-                          }`}
-                        >
-                          <PictureInPicture className="w-4 h-4" />
-                        </button>
-
-                        <button 
-                          onClick={async (e) => {
-                            e.stopPropagation();
-                            try {
-                              if (document.fullscreenElement) {
-                                await document.exitFullscreen();
-                              } else if (containerRef.current) {
-                                await containerRef.current.requestFullscreen();
-                              }
-                            } catch (error) {
-                              console.error("Fullscreen failed", error);
-                            }
-                          }}
-                          className={`p-2 rounded-full bg-white/10 text-white backdrop-blur-sm transition-colors ${
-                            currentTrack === "academic" ? "hover:bg-blue-500/30 hover:text-blue-400" :
-                            currentTrack === "automotive" ? "hover:bg-orange-500/30 hover:text-orange-400" :
-                            "hover:bg-emerald-500/30 hover:text-emerald-400"
-                          }`}
-                        >
-                          <Maximize className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Inner ring for clean edges */}
-                  <div className="absolute inset-0 pointer-events-none ring-1 ring-inset ring-white/10 rounded-2xl z-20"></div>
+                      Your browser does not support the video tag.
+                    </video>
+                  )}
                 </motion.div>
               </motion.div>
             </AnimatePresence>
@@ -484,12 +378,7 @@ export default function Hero({ currentTrack, setTrack }: HeroProps) {
                 />
               </a>
 
-              <a
-                href="#contact"
-                className="inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 border border-emerald-400/20 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-emerald-500/25 transition-all transform hover:-translate-y-0.5"
-              >
-                {t("hero.hireMe")}
-              </a>
+              
 
               {portfolioData.personalInfo.youtube && (
                 <a

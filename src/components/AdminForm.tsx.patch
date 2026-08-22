@@ -1,0 +1,53 @@
+--- src/components/AdminForm.tsx
++++ src/components/AdminForm.tsx
+@@ -75,6 +75,8 @@
+   const tabs = [
+     { id: 'personalInfo', label: 'Personal Info' },
+     { id: 'experiences', label: 'Experiences' },
+-    { id: 'projects', label: 'Projects' }
++    { id: 'projects', label: 'Projects' },
++    { id: 'education', label: 'Education' },
++    { id: 'certifications', label: 'Certifications' }
+   ];
+ 
+@@ -176,6 +178,40 @@
+             ))}
+           </div>
+         )}
++        
++        {activeTab === 'education' && (
++          <div className="space-y-8">
++            {formData.education && formData.education.map((edu: any, idx: number) => (
++              <div key={idx} className="p-6 bg-slate-800 rounded-xl border border-slate-700">
++                <div className="grid grid-cols-2 gap-4">
++                  <div>
++                    <label className="block text-sm font-medium text-slate-300 mb-1">Degree</label>
++                    <input type="text" value={edu.degree || ''} onChange={(e) => handleChange(e, ['education', idx, 'degree'])} className="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 text-white" />
++                  </div>
++                  <div>
++                    <label className="block text-sm font-medium text-slate-300 mb-1">Institution</label>
++                    <input type="text" value={edu.institution || ''} onChange={(e) => handleChange(e, ['education', idx, 'institution'])} className="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 text-white" />
++                  </div>
++                </div>
++              </div>
++            ))}
++          </div>
++        )}
++        
++        {activeTab === 'certifications' && (
++          <div className="space-y-8">
++            {formData.certifications && formData.certifications.map((cert: any, idx: number) => (
++              <div key={idx} className="p-6 bg-slate-800 rounded-xl border border-slate-700">
++                <div className="grid grid-cols-2 gap-4">
++                  <div className="col-span-2">
++                    <label className="block text-sm font-medium text-slate-300 mb-1">Name</label>
++                    <input type="text" value={cert.name || ''} onChange={(e) => handleChange(e, ['certifications', idx, 'name'])} className="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 text-white" />
++                  </div>
++                </div>
++              </div>
++            ))}
++          </div>
++        )}
+ 
+       </div>
+     </div>

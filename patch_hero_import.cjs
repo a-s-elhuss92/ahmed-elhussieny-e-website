@@ -1,6 +1,7 @@
 const fs = require('fs');
-let content = fs.readFileSync('src/components/Hero.tsx', 'utf8');
+let code = fs.readFileSync('src/components/Hero.tsx', 'utf8');
 
-content = content.replace('import React from "react";', 'import React, { useState } from "react";');
+code = code.replace("import video4Url from '../assets/video4.mp4';", "");
+code = code.replace("src={video4Url}", "src=\"/video4.mp4\"");
 
-fs.writeFileSync('src/components/Hero.tsx', content);
+fs.writeFileSync('src/components/Hero.tsx', code);

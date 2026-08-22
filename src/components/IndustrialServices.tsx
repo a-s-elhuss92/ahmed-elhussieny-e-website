@@ -85,10 +85,7 @@ export default function IndustrialServices() {
                 </p>
                 
                 <div className="mt-6 pt-4 border-t border-slate-800">
-                  <a href="#contact" className="inline-flex items-center gap-1.5 text-xs font-semibold text-orange-400 hover:text-orange-300 transition-colors">
-                    {isRtl ? 'طلب استشارة' : 'Request Consultation'}
-                    <ArrowRight className={`h-3 w-3 ${isRtl ? 'rotate-180' : ''}`} />
-                  </a>
+                  
                 </div>
               </motion.div>
             );

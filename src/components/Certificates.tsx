@@ -3,9 +3,13 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
+import { useAuth } from "../AuthContext";
+import { db } from "../firebase";
+import { doc, getDoc, setDoc } from "firebase/firestore";
+import { saveFileToDB, loadFileFromDB, deleteFileFromDB } from '../lib/storageHelper';
 import { motion, AnimatePresence } from "motion/react";
-import { portfolioData } from "../data";
+import { useContent } from "../ContentContext";
 import { CertificationItem } from "../types";
 import {
   Award,
@@ -21,73 +25,16 @@ import {
   Eye,
   ChevronRight,
   ChevronLeft,
+  Trash2,
 } from "lucide-react";
 
 // IndexedDB utility for persisting custom files
 const DB_NAME = "PortfolioCertsDB";
 const STORE_NAME = "cert_files";
 
-const initDB = (): Promise<IDBDatabase> => {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, 1);
-    request.onerror = () => reject(request.error);
-    request.onsuccess = () => resolve(request.result);
-    request.onupgradeneeded = (e) => {
-      const db = (e.target as IDBOpenDBRequest).result;
-      if (!db.objectStoreNames.contains(STORE_NAME)) {
-        db.createObjectStore(STORE_NAME);
-      }
-    };
-  });
-};
-
-const saveCertFile = async (certName: string, file: File): Promise<void> => {
-  try {
-    const db = await initDB();
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, "readwrite");
-      const store = tx.objectStore(STORE_NAME);
-      const request = store.put(file, certName);
-      request.onsuccess = () => resolve();
-      request.onerror = () => reject(request.error);
-    });
-  } catch (err) {
-    console.error("Failed to save to IndexedDB", err);
-  }
-};
-
-const loadAllCertFiles = async (): Promise<
-  Record<string, { url: string; type: string }>
-> => {
-  try {
-    const db = await initDB();
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, "readonly");
-      const store = tx.objectStore(STORE_NAME);
-      const request = store.getAll();
-      const keysRequest = store.getAllKeys();
-
-      tx.oncomplete = () => {
-        const files: Record<string, { url: string; type: string }> = {};
-        const keys = keysRequest.result as string[];
-        const values = request.result as File[];
-        keys.forEach((key, index) => {
-          const file = values[index];
-          if (file) {
-            files[key] = { url: URL.createObjectURL(file), type: file.type };
-          }
-        });
-        resolve(files);
-      };
-      tx.onerror = () => reject(tx.error);
-    });
-  } catch (err) {
-    console.error("Failed to load from IndexedDB", err);
-    return {};
-  }
-};
-
 export default function Certificates() {
+  const { data: portfolioData } = useContent();
+  const { editMode } = useAuth();
   const certifications = portfolioData.certifications;
   const [activeTab, setActiveTab] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -141,50 +88,101 @@ export default function Certificates() {
   };
 
   useEffect(() => {
-    loadAllCertFiles().then((loadedFiles) => {
-      if (Object.keys(loadedFiles).length > 0) {
-        setCustomFiles(loadedFiles);
+    const fetchFromFirestore = async () => {
+      try {
+        const docRef = doc(db, 'portfolio', 'certificates');
+        const docSnap = await getDoc(docRef);
+        if (docSnap.exists()) {
+          const files = docSnap.data().files || {};
+          const loadedFiles: Record<string, { url: string, type: string }> = {};
+          
+          for (const key in files) {
+             const f = files[key];
+             if (f.hasFile) {
+                const fileUrl = await loadFileFromDB('portfolio', ('certFile_' + key).replaceAll('/', '_'));
+                if (fileUrl) loadedFiles[key] = { url: fileUrl, type: f.type };
+             } else {
+                loadedFiles[key] = f;
+             }
+          }
+          setCustomFiles(loadedFiles);
+        }
+      } catch (e) {
+        console.error("Error loading from Firestore", e);
       }
-    });
+    };
+    fetchFromFirestore();
   }, []);
 
-  const handleFileUpload = async (
-    certName: string,
-    e: React.ChangeEvent<HTMLInputElement>,
-  ) => {
+  const handleFileUpload = (certName: string, e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      const url = URL.createObjectURL(file);
-      setCustomFiles((prev) => ({
-        ...prev,
-        [certName]: { url, type: file.type },
-      }));
-      await saveCertFile(certName, file);
+      if (file.size > 5 * 1024 * 1024) {
+        alert("File must be under 5MB to sync globally.");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        const dataUrl = ev.target?.result as string;
+        const newFiles = {
+          ...customFiles,
+          [certName]: { url: dataUrl, type: file.type },
+        };
+        setCustomFiles(newFiles);
+        try {
+          const safeKey = certName.replaceAll('/', '_');
+          await saveFileToDB('portfolio', 'certFile_' + safeKey, dataUrl);
+          
+          const filesMeta = {};
+          for (const k in newFiles) {
+             filesMeta[k] = { hasFile: true, type: newFiles[k].type };
+          }
+          await setDoc(doc(db, 'portfolio', 'certificates'), { files: filesMeta }, { merge: true });
+        } catch (err) {
+          console.error("Error saving to Firestore", err);
+        }
+      };
+      reader.readAsDataURL(file);
     }
   };
 
+  const handleDeleteCustomFile = async (certName: string) => {
+    if (!window.confirm("Are you sure you want to delete this file?")) return;
+    const newFiles = { ...customFiles };
+    delete newFiles[certName];
+    setCustomFiles(newFiles);
+    try {
+      const safeKey = certName.replaceAll('/', '_');
+      await deleteFileFromDB('portfolio', 'certFile_' + safeKey);
+      await setDoc(doc(db, 'portfolio', 'certificates'), { customFiles: newFiles }, { merge: true });
+    } catch (err) {
+      console.error("Error deleting file", err);
+    }
+  };
+
+
   const tabs = [
-    { id: "all", label: "All Credentials", icon: Layers },
-    { id: "mercedes", label: "Mercedes-Benz", icon: Award },
-    { id: "linkedin", label: "LinkedIn Learning & PMI", icon: GraduationCap },
-    { id: "mechanical", label: "Mechanical & Industrial", icon: Settings },
-    { id: "academic", label: "Academic & STEM", icon: Cpu },
+    { id: "all", label: "All", icon: Layers },
+    { id: "academic", label: "Academic Degrees", icon: GraduationCap },
+    { id: "other_degrees", label: "Other Certifications", icon: Award },
+    { id: "mercedes", label: "Mercedes-Benz Certified", icon: Award },
+    { id: "industrial", label: "Industrial & Project Management", icon: Settings },
   ];
 
   // Helper matching items to categories based on body text
   const getCategory = (cert: CertificationItem): string => {
     const body = cert.body.toLowerCase();
     const name = cert.name.toLowerCase();
-    if (body.includes("mercedes") || body.includes("daimler"))
+    if (name.includes("ph.d") || name.includes("m.sc") || name.includes("b.sc")) {
+      return "academic";
+    }
+    if (body.includes("mercedes") || body.includes("daimler")) {
       return "mercedes";
-    if (body.includes("linkedin")) return "linkedin";
-    if (
-      body.includes("oil & gas") ||
-      body.includes("ogs") ||
-      body.includes("nait")
-    )
-      return "mechanical";
-    return "academic"; // MathWorks, Intel, etc.
+    }
+    if (body.includes("linkedin") || body.includes("pmi") || body.includes("oil & gas") || body.includes("management") || body.includes("ogs") || body.includes("nait")) {
+      return "industrial";
+    }
+    return "other_degrees";
   };
 
   // Filter & Search Logic
@@ -240,20 +238,26 @@ export default function Certificates() {
           badgeColor: "bg-orange-950/40 text-orange-400 border-orange-900/40",
           glowColor: "group-hover:border-orange-800/60",
         };
-      case "linkedin":
+      case "academic":
         return {
           icon: GraduationCap,
           iconColor: "text-blue-400",
           badgeColor: "bg-blue-950/40 text-blue-400 border-blue-900/40",
           glowColor: "group-hover:border-blue-800/60",
         };
-      case "mechanical":
+      case "industrial":
         return {
           icon: Settings,
           iconColor: "text-emerald-400",
-          badgeColor:
-            "bg-emerald-950/40 text-emerald-400 border-emerald-900/40",
+          badgeColor: "bg-emerald-950/40 text-emerald-400 border-emerald-900/40",
           glowColor: "group-hover:border-emerald-800/60",
+        };
+      case "other_degrees":
+        return {
+          icon: Award,
+          iconColor: "text-purple-400",
+          badgeColor: "bg-purple-950/40 text-purple-400 border-purple-900/40",
+          glowColor: "group-hover:border-purple-800/60",
         };
       default:
         return {
@@ -474,7 +478,7 @@ export default function Certificates() {
 
                       <div
                         id={`scroll-${tab.id}`}
-                        ref={(el) => (scrollRef.current[tab.id] = el)}
+                        ref={(el) => { scrollRef.current[tab.id] = el; }}
                         onMouseDown={(e) => handleMouseDown(e, tab.id)}
                         onMouseLeave={() => handleMouseLeave(tab.id)}
                         onMouseUp={() => handleMouseUp(tab.id)}
@@ -659,15 +663,27 @@ export default function Certificates() {
                   <div className="text-xs text-slate-400 font-mono">
                     Preview Only - Download Restricted
                   </div>
-                  <label className="cursor-pointer flex items-center text-xs font-mono text-bento-accent hover:text-white transition-colors">
-                    <span>Upload File (Owner)</span>
-                    <input
-                      type="file"
-                      accept="image/*,application/pdf"
-                      className="hidden"
-                      onChange={(e) => handleFileUpload(previewCert.name, e)}
-                    />
-                  </label>
+                  {editMode && (
+                  <div className="flex items-center gap-4">
+                    {customFiles[previewCert.name] && (
+                      <button
+                        onClick={() => handleDeleteCustomFile(previewCert.name)}
+                        className="flex items-center text-xs font-mono text-red-400 hover:text-red-300 transition-colors"
+                      >
+                        <Trash2 className="h-4 w-4 mr-1" /> Delete Upload
+                      </button>
+                    )}
+                    <label className="cursor-pointer flex items-center text-xs font-mono text-bento-accent hover:text-white transition-colors">
+                      <span>Upload File (Owner)</span>
+                      <input
+                        type="file"
+                        accept="image/*,application/pdf"
+                        className="hidden"
+                        onChange={(e) => handleFileUpload(previewCert.name, e)}
+                      />
+                    </label>
+                  </div>
+                )}
                 </div>
               </motion.div>
             </motion.div>

@@ -1,6 +1,19 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Camera, Trash2 } from 'lucide-react';
+import { db } from '../firebase';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { saveFileToDB, loadFileFromDB, deleteFileFromDB } from '../lib/storageHelper';
+import { useAuth } from '../AuthContext';
 
+const saveToDB = async (key: string, dataUrl: string) => {
+  await saveFileToDB('portfolio', 'img_' + key, dataUrl);
+};
+const loadFromDB = async (key: string): Promise<string | null> => {
+  return await loadFileFromDB('portfolio', 'img_' + key);
+};
+const removeFromDB = async (key: string) => {
+  await deleteFileFromDB('portfolio', 'img_' + key);
+};
 type EditableImageProps = React.DetailedHTMLProps<React.ImgHTMLAttributes<HTMLImageElement>, HTMLImageElement> & {
   uniqueId: string;
   wrapperClassName?: string;
@@ -8,19 +21,21 @@ type EditableImageProps = React.DetailedHTMLProps<React.ImgHTMLAttributes<HTMLIm
 };
 
 export default function EditableImage({ uniqueId, src, className, wrapperClassName, imageClassName, alt, ...props }: EditableImageProps) {
+  const { editMode } = useAuth();
   const [imageSrc, setImageSrc] = useState(src);
   const [hasCustomImage, setHasCustomImage] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    const savedImage = localStorage.getItem(`editable-image-${uniqueId}`);
-    if (savedImage) {
-      setImageSrc(savedImage);
-      setHasCustomImage(true);
-    } else {
-      setImageSrc(src);
-      setHasCustomImage(false);
-    }
+    loadFromDB(`editable-image-${uniqueId}`).then(savedImage => {
+      if (savedImage) {
+        setImageSrc(savedImage);
+        setHasCustomImage(true);
+      } else {
+        setImageSrc(src);
+        setHasCustomImage(false);
+      }
+    });
   }, [uniqueId, src]);
 
   const handleImageClick = (e: React.MouseEvent) => {
@@ -31,12 +46,16 @@ export default function EditableImage({ uniqueId, src, className, wrapperClassNa
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        alert("Image must be under 5MB to sync globally.");
+        return;
+      }
       const reader = new FileReader();
       reader.onloadend = () => {
         const result = reader.result as string;
         setImageSrc(result);
         setHasCustomImage(true);
-        localStorage.setItem(`editable-image-${uniqueId}`, result);
+        saveToDB(`editable-image-${uniqueId}`, result);
       };
       reader.readAsDataURL(file);
     }
@@ -44,17 +63,18 @@ export default function EditableImage({ uniqueId, src, className, wrapperClassNa
 
   const handleDelete = (e: React.MouseEvent) => {
     e.stopPropagation();
-    localStorage.removeItem(`editable-image-${uniqueId}`);
+    removeFromDB(`editable-image-${uniqueId}`);
     setImageSrc(src);
     setHasCustomImage(false);
   };
 
   return (
     <>
-      <div className={`relative group cursor-pointer overflow-hidden ${wrapperClassName || ''} ${className || ''}`} onClick={handleImageClick}>
+      <div className={`relative ${editMode ? 'group cursor-pointer' : ''} overflow-hidden ${wrapperClassName || ''} ${className || ''}`} onClick={(e) => { if (editMode) handleImageClick(e); }}>
         <img src={imageSrc} className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 ${imageClassName || ''}`} alt={alt} {...props} />
         
-        <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center transition-opacity duration-300">
+        {editMode && (
+    <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center transition-opacity duration-300">
           <Camera className="text-white h-8 w-8 mb-2" />
           <span className="text-white text-sm font-semibold text-center px-2">Click to change</span>
           
@@ -68,10 +88,10 @@ export default function EditableImage({ uniqueId, src, className, wrapperClassNa
               <span className="text-xs font-semibold pr-2">Remove</span>
             </button>
           )}
-        </div>
-      </div>
-      
-      <input 
+          </div>
+  )}
+</div>
+<input 
         type="file" 
         ref={fileInputRef} 
         className="hidden" 

@@ -48,7 +48,7 @@ const translations: Record<Language, Record<string, string>> = {
     "hero.all.title":
       "Chalk & Wrench: Bridging Classroom Theory & Engine Diagnostics",
     "hero.all.subtitle":
-      "Lecturer's Assistant in Higher Engineering & Professional Automotive Instructor",
+      "Automotive Engineer & Lecturer Assistant",
     "hero.all.tagline":
       "Unifying Academic Pedagogy and Hands-On Workshop Mechanics",
     "hero.all.cta": "Explore Student Diagnostics Lab",
@@ -72,7 +72,13 @@ const translations: Record<Language, Record<string, string>> = {
     "hero.automotive.cta": "Launch Engine Misfire Sim",
     "hero.hireMe": "Hire Me / Services",
     "hero.aboutMe":
-      "People always ask me if I am an academic or a field engineer. The truth is, I don't see a difference. With an MSC from Cranfield and industrial experience as an ex-Mercedes-Benz engineer, my work bridges the exact gap between advanced theory and elite track execution. From EV system modeling and hydrogen fuel cells to CAD, CFD, and advanced workshop diagnostics, I don't just study the future of mobility, I build it. And as an educator, my job is to equip the next generation with the exact analytical and physical troubleshooting skills they need to lead the aerospace and automotive industries. We are solving complex mechanical challenges from the classroom straight to the workshop. If you are ready to build the future, class is in session.",
+      "Highly accomplished Systems Engineer bridging the gap between heavy industrial turbo-machinery and advanced autonomous robotics platforms. Recognized as an international robotics coach and national champion, with extensive expertise spanning embedded firmware execution (C/C++), structural finite element analysis (ANSYS), and custom hardware prototyping (Altium). Formally certified in industrial safety operations within the Egyptian petroleum sector.",
+    "hero.location": "Cairo, Egypt",
+    "hero.highlightsTitle": "Career Highlights at a Glance",
+    "hero.highlight1": "1st Place National Champion & Top 16 Worldwide | World Robot Olympiad (WRO)",
+    "hero.highlight2": "National Team Head Coach | International RoboGames (California, USA)",
+    "hero.highlight3": "Academic Excellence | A+ Grade Humanoid Robotics Graduation Capstone",
+    "hero.highlight4": "Certified Industrial Professional | OGS / NAIT HSE Safety Diploma (ID: 513888)",
 
     // Academic Philosophy & Teaching Statement
     "teaching.badge": "Academic Philosophy",
@@ -238,7 +244,7 @@ const translations: Record<Language, Record<string, string>> = {
     "hero.all.title":
       "الطباشير والمفتاح: الربط بين النظريات وتفتيش محركات السيارات",
     "hero.all.subtitle":
-      "مساعد عضو هيئة تدريس في التعليم الهندسي ومدرب سيارات معتمد",
+      "مهندس سيارات ومساعد محاضر",
     "hero.all.tagline":
       "توحيد العلوم الأكاديمية والمهارات التطبيقية في الورش الهندسية",
     "hero.all.cta": "استكشف مختبر تشخيص الأعطال للطلاب",
@@ -262,7 +268,13 @@ const translations: Record<Language, Record<string, string>> = {
     "hero.automotive.cta": "تشغيل محاكي أعطال المحركات",
     "hero.hireMe": "وظفني / خدمات الاستشارة",
     "hero.aboutMe":
-      "كثيراً ما يسألني الناس عما إذا كنت أكاديمياً أم مهندساً ميدانياً. الحقيقة هي أنني لا أرى فرقاً. بفضل حصولي على درجة الماجستير من جامعة كرانفيلد وخبرتي الصناعية كمهندس سابق في مرسيدس بنز، فإن عملي يسد الفجوة الدقيقة بين النظرية المتقدمة والتنفيذ الفني عالي المستوى. من نمذجة أنظمة المركبات الكهربائية وخلايا وقود الهيدروجين إلى التصميم بمساعدة الحاسوب (CAD) وديناميكيات الموائع الحسابية (CFD) وتشخيصات الورش المتقدمة، أنا لا أدرس مستقبل النقل فحسب، بل أقوم ببنائه. وكأستاذ، فإن مهمتي هي تزويد الجيل القادم بالمهارات التحليلية والعملية الدقيقة التي يحتاجونها لقيادة صناعات الطيران والسيارات. نحن نحل التحديات الميكانيكية المعقدة بدءاً من قاعات الدراسة وصولاً إلى ورش العمل. إذا كنت مستعداً لبناء المستقبل، فقد بدأت الحصة.",
+      "مهندس أنظمة ذو كفاءة عالية يسد الفجوة بين الآلات الصناعية الثقيلة ومنصات الروبوتات المستقلة المتقدمة. معترف بي كمدرب روبوتات دولي وبطل وطني، ولدي خبرة واسعة تشمل تنفيذ البرامج الثابتة المدمجة (C/C++)، والتحليل الهيكلي للعناصر المحدودة (ANSYS)، وتصميم الأجهزة المخصصة (Altium). معتمد رسمياً في عمليات السلامة الصناعية داخل قطاع البترول المصري.",
+    "hero.location": "القاهرة، مصر",
+    "hero.highlightsTitle": "أبرز المحطات المهنية",
+    "hero.highlight1": "المركز الأول كبطل وطني وضمن أفضل 16 عالمياً | الأولمبياد العالمي للروبوت (WRO)",
+    "hero.highlight2": "المدير الفني للمنتخب الوطني | مسابقات روبوجيمز الدولية (كاليفورنيا، الولايات المتحدة)",
+    "hero.highlight3": "التميز الأكاديمي | تقدير امتياز (A+) في مشروع التخرج لبرمجة روبوت بشري",
+    "hero.highlight4": "محترف صناعي معتمد | دبلوم السلامة والصحة المهنية من OGS / NAIT (رقم الاعتماد: 513888)",
 
     // Academic Philosophy & Teaching Statement
     "teaching.badge": "الفلسفة الأكاديمية",

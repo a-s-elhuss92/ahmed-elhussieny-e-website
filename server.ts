@@ -4,6 +4,26 @@ import path from "path";
 import { createServer as createViteServer } from "vite";
 import cookieParser from "cookie-parser";
 import Stripe from "stripe";
+import { GoogleGenAI, ThinkingLevel } from "@google/genai";
+
+let _aiClient: GoogleGenAI | null = null;
+function getAiClient(): GoogleGenAI {
+  if (!_aiClient) {
+    const key = process.env.GEMINI_API_KEY;
+    if (!key) {
+      throw new Error("GEMINI_API_KEY is not set.");
+    }
+    _aiClient = new GoogleGenAI({
+      apiKey: key,
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
+        }
+      }
+    });
+  }
+  return _aiClient;
+}
 
 let stripeClient = null;
 function getStripe() {
@@ -157,6 +177,44 @@ app.get("/api/linkedin/sync", async (req, res) => {
     });
   } catch (err) {
     console.error("Sync error:", err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post("/api/gemini/chat", async (req, res) => {
+  try {
+    const { history, message, isComplex } = req.body;
+    const model = isComplex ? "gemini-3.1-pro-preview" : "gemini-3.5-flash";
+    const config: any = {
+      systemInstruction: "You are an AI assistant for Ahmed Samir Elhussieny's portfolio website. Emphasize his extensive expertise, his background in Automotive Engineering, Robotics coaching, and Mercedes-Benz training. When asked for contact details, provide his emails: ahmed.samir.elhussieny@gmail.com and a.elhussieny@outlook.com. Keep answers concise, helpful, and highly professional.",
+    };
+
+    if (isComplex) {
+      config.thinkingConfig = { thinkingLevel: ThinkingLevel.HIGH };
+    }
+
+    const ai = getAiClient();
+    const chat = ai.chats.create({
+      model,
+      config,
+      history: history || []
+    });
+
+    const responseStream = await chat.sendMessageStream({ message });
+
+    res.setHeader("Content-Type", "text/event-stream");
+    res.setHeader("Cache-Control", "no-cache");
+    res.setHeader("Connection", "keep-alive");
+
+    for await (const chunk of responseStream) {
+      if (chunk.text) {
+        res.write(`data: ${JSON.stringify({ text: chunk.text })}\n\n`);
+      }
+    }
+    res.write("data: [DONE]\n\n");
+    res.end();
+  } catch (err) {
+    console.error("Gemini API error:", err);
     res.status(500).json({ error: err.message });
   }
 });

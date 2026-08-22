@@ -5,7 +5,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { portfolioData } from '../data';
+import { useContent } from '../ContentContext';
 import { DiagnosticScenario } from '../types';
 import { 
   BookOpen, Wrench, ShieldAlert, Copy, Check, FileText, 
@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 
 export default function InteractiveLab() {
+  const { data: portfolioData } = useContent();
   const { diagnosticScenarios } = portfolioData;
 
   // State for OBD-II Simulator

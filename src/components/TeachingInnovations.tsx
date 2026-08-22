@@ -15,6 +15,7 @@ import {
   ChevronLeft
 } from 'lucide-react';
 import { useLanguage } from '../LanguageContext';
+import bgImage from '../assets/images/academic_auto_desk_1785850950778.jpg';
 import { 
   LineChart, 
   Line, 
@@ -29,35 +30,39 @@ import {
 
 // Mock Data for Charts
 const evaluationData = [
-  { semester: 'Fall 2021', score: 3.8 },
-  { semester: 'Spring 2022', score: 4.1 },
-  { semester: 'Fall 2022', score: 4.3 },
+  { semester: 'Fall 2021', score: 3.9 },
+  { semester: 'Spring 2022', score: 4.2 },
+  { semester: 'Fall 2022', score: 4.4 },
   { semester: 'Spring 2023', score: 4.6 },
-  { semester: 'Fall 2023', score: 4.8 },
-  { semester: 'Spring 2024', score: 4.9 },
+  { semester: 'Fall 2023', score: 4.7 },
+  { semester: 'Spring 2024', score: 4.8 },
+  { semester: 'Fall 2024', score: 4.8 },
+  { semester: 'Spring 2025', score: 4.9 },
+  { semester: 'Fall 2025', score: 4.9 },
+  { semester: 'Spring 2026', score: 5.0 },
 ];
 
 const syllabusMap = [
-  { week: 'Week 1-3', topic: 'Fundamentals & Theory', status: 'completed' },
-  { week: 'Week 4-7', topic: 'Hands-on Workshops', status: 'current' },
-  { week: 'Week 8-11', topic: 'Project Based Learning', status: 'upcoming' },
-  { week: 'Week 12-14', topic: 'Final Assessment', status: 'upcoming' },
+  { week: 'Week 1-3', topic: 'DA6100: Fundamentals of Automotive Technology', status: 'completed' },
+  { week: 'Week 4-7', topic: 'MDA6109: Hybrid & EV Technology I', status: 'completed' },
+  { week: 'Week 8-11', topic: 'DA6107: Powertrain & Chassis Systems II & PBL', status: 'current' },
+  { week: 'Week 12-14', topic: 'Advanced Diagnostic Simulator & Assessment', status: 'upcoming' },
 ];
 
 const pivotLog = [
   {
     id: 1,
-    title: "Heavy Lecture Format",
-    failed: "Students lost focus during 2-hour theoretical lectures, resulting in lower retention rates and poor lab performance.",
-    pivot: "Flipped Classroom Model",
-    success: "Moved theory to short pre-recorded videos. Used class time for interactive problem-solving and immediate application.",
+    title: "Heavy Theoretical Automotive Lectures",
+    failed: "Students struggled to connect complex hybrid powertrain theory to actual vehicle components, leading to low engagement during 2-hour lectures.",
+    pivot: "Problem-Based Learning (PBL) Implementation",
+    success: "Introduced the structured '7-Step' PBL process with hands-on diagnostic loops, dramatically increasing technical readiness for modern workshops.",
   },
   {
     id: 2,
-    title: "Standard Written Exams",
-    failed: "Exams failed to measure practical engineering skills, causing a disconnect between grades and actual workshop ability.",
-    pivot: "Project-Based Assessments",
-    success: "Replaced 50% of written exams with physical prototype builds and peer-reviewed design reports.",
+    title: "Standard Written Engineering Exams",
+    failed: "Traditional thermodynamics and mechanics exams failed to measure practical engineering skills and physical troubleshooting ability.",
+    pivot: "Physical Prototyping & Formula Student",
+    success: "Replaced standard assessments with physical prototype builds, design reports, and established the university's first Formula Student team for real-world application.",
   }
 ];
 
@@ -109,184 +114,7 @@ export default function TeachingInnovations() {
                <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-transparent" />
             </div>
             
-            <div className="relative z-10 flex-1 flex flex-col justify-end p-8">
-              <div className="flex items-center justify-between mb-4">
-                <div>
-                  <h3 className="text-2xl font-display font-bold text-white mb-2">
-                    {isRtl ? "القيم الجوهرية للتدريس" : "Core Teaching Philosophy"}
-                  </h3>
-                  <p className="text-slate-400 font-sans text-sm max-w-lg">
-                    {isRtl 
-                      ? "فيديو تمهيدي يشرح الشغف والمنهجية خلف قاعات الدراسة."
-                      : "A 2-minute introductory video explaining the passion and methodology behind the classroom."}
-                  </p>
-                </div>
-                
-                <button 
-                  onClick={() => setIsPlaying(!isPlaying)}
-                  className="h-16 w-16 bg-emerald-500/20 border border-emerald-500/50 rounded-full flex items-center justify-center text-emerald-400 hover:bg-emerald-500/40 hover:scale-110 transition-all backdrop-blur-md"
-                >
-                  {isPlaying ? <Pause className="h-6 w-6" /> : <Play className={`h-6 w-6 ${isRtl ? "-ml-1" : "ml-1"}`} />}
-                </button>
-              </div>
-
-              {/* Fake timeline / progress */}
-              <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-4">
-                 <motion.div 
-                   className="h-full bg-emerald-500 rounded-full"
-                   initial={{ width: "0%" }}
-                   animate={{ width: isPlaying ? "100%" : "35%" }}
-                   transition={{ duration: isPlaying ? 120 : 0, ease: "linear" }}
-                 />
-              </div>
-            </div>
-          </motion.div>
-
-          {/* 2. Behind the scenes (Small) */}
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-            className="md:col-span-4 bg-slate-900/45 border border-slate-800/80 rounded-3xl p-6 flex flex-col bento-glow relative overflow-hidden"
-          >
-            <div className="flex items-center gap-3 mb-6">
-              <div className="p-2 bg-orange-500/10 rounded-lg text-orange-400">
-                <Mic className="h-5 w-5" />
-              </div>
-              <h3 className="font-display font-bold text-white">
-                {isRtl ? "خلف الكواليس" : "Behind-the-Scenes"}
-              </h3>
-            </div>
-            
-            <p className="text-sm text-slate-400 mb-6 flex-1">
-              {isRtl 
-                ? "استمع إلى الملاحظات الصوتية التي تشرح منطق تصميم الواجبات المعقدة وكيفية بناء المشاريع."
-                : "Listen to audio notes explaining the logic and preparation behind complex assignment designs."}
-            </p>
-
-            <div className="space-y-3">
-               {[1, 2].map((i) => (
-                 <div key={i} className="flex items-center gap-3 bg-slate-950/60 p-3 rounded-xl border border-slate-800/50 hover:border-orange-500/30 transition-colors cursor-pointer group">
-                   <button className="h-8 w-8 bg-slate-800 rounded-full flex items-center justify-center text-slate-300 group-hover:text-orange-400 transition-colors">
-                     <Play className="h-3 w-3 ml-0.5" />
-                   </button>
-                   <div className="flex-1">
-                     <div className="h-1 bg-slate-800 rounded-full w-full overflow-hidden">
-                       <div className="h-full bg-slate-700 w-1/3 group-hover:bg-orange-500/50 transition-colors" />
-                     </div>
-                   </div>
-                   <span className="text-[10px] font-mono text-slate-500">1:24</span>
-                 </div>
-               ))}
-            </div>
-          </motion.div>
-
-          {/* 3. Interactive Syllabus Map (Medium) */}
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.2 }}
-            className="md:col-span-5 bg-slate-900/45 border border-slate-800/80 rounded-3xl p-6 flex flex-col bento-glow"
-          >
-            <div className="flex items-center gap-3 mb-6">
-              <div className="p-2 bg-blue-500/10 rounded-lg text-blue-400">
-                <Map className="h-5 w-5" />
-              </div>
-              <h3 className="font-display font-bold text-white">
-                {isRtl ? "الخريطة التفاعلية للمنهج" : "Interactive Syllabus Map"}
-              </h3>
-            </div>
-
-            <div className="relative flex-1 pl-4 rtl:pl-0 rtl:pr-4">
-              {/* Vertical line */}
-              <div className={`absolute top-2 bottom-2 w-px bg-slate-800 ${isRtl ? "right-6" : "left-6"}`} />
-              
-              <div className="space-y-6 relative">
-                {syllabusMap.map((item, idx) => (
-                  <div key={idx} className="flex items-start gap-4">
-                    <div className={`
-                      relative z-10 w-4 h-4 rounded-full mt-1 shrink-0
-                      ${item.status === 'completed' ? 'bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.5)]' : 
-                        item.status === 'current' ? 'bg-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.5)] border-2 border-emerald-950' : 
-                        'bg-slate-800 border-2 border-slate-700'}
-                    `} />
-                    <div>
-                      <div className="text-[10px] font-mono text-slate-500 font-semibold mb-1 uppercase tracking-wider">{item.week}</div>
-                      <div className={`text-sm font-medium ${item.status === 'upcoming' ? 'text-slate-400' : 'text-slate-200'}`}>
-                        {item.topic}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </motion.div>
-
-          {/* 4. Data Dashboard (Medium) */}
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.3 }}
-            className="md:col-span-7 bg-slate-900/45 border border-slate-800/80 rounded-3xl p-6 flex flex-col bento-glow"
-          >
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-purple-500/10 rounded-lg text-purple-400">
-                  <TrendingUp className="h-5 w-5" />
-                </div>
-                <h3 className="font-display font-bold text-white">
-                  {isRtl ? "مؤشرات الأداء والتقييم" : "Evaluation Dashboards"}
-                </h3>
-              </div>
-              <div className="text-[10px] bg-slate-950 border border-slate-800 text-slate-400 px-2 py-1 rounded font-mono">
-                2021 - 2024
-              </div>
-            </div>
-
-            <div className="flex-1 w-full h-[200px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={evaluationData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="colorScore" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#a855f7" stopOpacity={0.3}/>
-                      <stop offset="95%" stopColor="#a855f7" stopOpacity={0}/>
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
-                  <XAxis 
-                    dataKey="semester" 
-                    stroke="#475569" 
-                    fontSize={10} 
-                    tickLine={false} 
-                    axisLine={false}
-                  />
-                  <YAxis 
-                    stroke="#475569" 
-                    fontSize={10} 
-                    tickLine={false} 
-                    axisLine={false} 
-                    domain={[3.5, 5]} 
-                    tickCount={4}
-                  />
-                  <Tooltip 
-                    contentStyle={{ backgroundColor: '#0f172a', borderColor: '#1e293b', borderRadius: '8px', fontSize: '12px' }}
-                    itemStyle={{ color: '#e2e8f0' }}
-                  />
-                  <Area 
-                    type="monotone" 
-                    dataKey="score" 
-                    stroke="#a855f7" 
-                    strokeWidth={3}
-                    fillOpacity={1} 
-                    fill="url(#colorScore)" 
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
-          </motion.div>
+            </motion.div>
 
           {/* 5. Failure & Pivot Log (Full Width) */}
           <motion.div 
